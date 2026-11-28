@@ -1,33 +1,53 @@
 import { RenderManager } from "../render/render.entry";
 import { GameState } from "./game-state/game-state.entry";
 import { GameUpdate } from "./game-update/game-update.entry";
-import { InputState } from "./input/input.entry";
+import type { InputState } from "../input/input.entry";
+import type { InputContract } from "../foundation/input-contract";
 
 export class Game {
     private lastTick: number;
-    private input: InputState;
+
     private gameState: GameState;
     private gameUpdate: GameUpdate;
+
     private renderManager?: RenderManager;
 
-    public constructor() {
+    private input?: InputState;
+
+    private constructor(gameState: GameState) {
         this.lastTick = 0;
-        this.input = new InputState();
-        this.gameState = new GameState();
+
+        this.gameState = gameState;
         this.gameUpdate = new GameUpdate();
     }
 
-    public async setRenderer(renderManager: RenderManager): Promise<void> {
+    public static async create(): Promise<Game> {
+        const gameState = await GameState.create();
+
+        return new Game(gameState);
+    }
+
+    public setRenderer(renderManager: RenderManager): void {
         this.renderManager = renderManager;
     }
 
-    private update (deltaTime: number): void {
-        this.input.update();
+    public setInput(input: InputState) {
+        this.input = input;
+    }
 
+    public initiateListeners(input: InputContract) {
+        // foward to submodules
+    }
+
+    private update(deltaTime: number): void {
         this.gameUpdate.update(this.gameState, deltaTime);
 
         if (this.renderManager) {
-            this.renderManager.renderState(this.gameState);
+            this.renderManager.renderState(this.gameState, deltaTime);
+        }
+
+        if (this.input) {
+            this.input.update();
         }
     }
 

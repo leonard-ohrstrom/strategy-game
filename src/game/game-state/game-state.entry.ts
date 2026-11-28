@@ -1,40 +1,36 @@
-import { Country } from "./countries/country.entry";
-import { Tile } from "./tile-map/tile-map.entry";
-import { Troop } from "./military/military.entry";
-import { GameSpeedManager, type GameSpeedNumber } from "./game-speed-manager";
-import { FileHandler } from "../../foundation/file-handler";
+import { CountryManager } from "./countries/country.entry";
+import { TileManager } from "./tile-map/tile-map.entry";
+import { TroopManager } from "./military/military.entry";
+import { GameSpeedManager, type GameSpeedNumber } from "./game-speed";
 
 export class GameState {
-    public readonly countries: Map<number, Country>;
-    public readonly tiles: Map<number, Tile>;
-    public readonly troops: Map<number, Troop>;
+    public readonly countries: CountryManager;
+    public readonly tiles: TileManager;
+    public readonly troops: TroopManager;
 
     public paused: boolean;
     public speed: GameSpeedNumber;
-    private gameSpeedManager: GameSpeedManager;
+    private readonly gameSpeedManager: GameSpeedManager;
 
-    public constructor() {
-        this.countries = new Map<number, Country>();
-        this.tiles = new Map<number, Tile>();
-        this.troops = new Map<number, Troop>();
+    private constructor(countryManager: CountryManager, tileManager: TileManager) {
+        this.countries = countryManager;
+        this.tiles = tileManager;
+        this.troops = new TroopManager();
 
-        this.paused = false;
+        this.paused = false; // TOFIX: Initialize as true when input is fixed (game can be unpaused)
         this.gameSpeedManager = new GameSpeedManager();
         this.speed = 3;
     }
 
-    public async loadMap(path: string): Promise<void> {
-        const tileMap: Tile[][] = await FileHandler.readJSON(path);
+    public static async create(): Promise<GameState> {
+        const countryManager = await CountryManager.create("./data/countries/countries.json", "./data/countries/country_config.ini");
 
-        let i: number = 0;
-        for (const yColumn of tileMap) {
-            for (const xTile of yColumn) {
-                this.tiles.set(i, xTile);
-            }
-        }
+        const tileManager = await TileManager.create("/data/tile-map/1936-tile.json");
+
+        return new GameState(countryManager, tileManager);
     }
 
-    public getUpdateInterval(): number {
-        return this.gameSpeedManager.getSpeedInterval(this.speed);
+    public getTickInterval(): number {
+        return this.gameSpeedManager.getTickInterval(this.speed);
     }
 }

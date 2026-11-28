@@ -77,6 +77,13 @@ test('copying', () => {
     expect(vectorCopy.equals(new Vector(5, 1))).toBe(true);
 });
 
+test ('distance', () => {
+    const vector1 = new Vector(-1, -1);
+    const vector2 = new Vector(2, 3);
+
+    expect(vector1.distance(vector2)).toBe(5);
+});
+
 test('vector to string', () => {
     const vector1: Vector = new Vector(3, 6);
     const vector1String: string = vector1.toString();

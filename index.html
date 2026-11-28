@@ -11,44 +11,9 @@
       border: 0px;
       overflow: hidden;
     }
-
-    #god_menu {
-      font-family:monospace;
-      font-size:large;
-      height: 400px;
-      width: 200px;
-      position: absolute;
-      z-index: 1;
-      top: 0;
-      left: 0;
-      margin: 25px;
-      background-color: rgb(100, 100, 100);
-      border: 2px solid black;
-      color: black;
-    }
   </style>
 </head>
 <body>
-  <div id="god_menu">God Menu <br>
-    tile
-    <input type="number" id="god_tile_x" placeholder="x" style="width: 60px">
-    <input type="number" id="god_tile_y" placeholder="y" style="width: 60px"> <br>
-    action
-      <select id="god_action">
-        <option value="terrain">set terrain</option>
-        <option value="troop_add">add troop</option>
-        <option value="troop_remove">remove troop</option>
-        <option value="owner">set owner</option>
-        <option value="read_tile">read tile</option>
-        <option value="read_tile_troops">troops on tile</option>
-      </select> <br>
-    input
-    <input type="text" id="god_input" size="12">
-    <div style="position: absolute; bottom: 0; margin-left: 1px; margin-bottom: 2px">
-      <input type="button" id="god_apply_button" value="apply">
-    </div>
-  </div>
-  <script type="module" src="./src/index.ts"></script>
-  <!-- <script type="module" src="/src_old/scripts/god_menu.ts"></script> -->
+  <script type="module" src="./src/src.entry.ts"></script>
 </body>
 </html>

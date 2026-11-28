@@ -1,3 +1,3 @@
-export class Troop {
+export class TroopManager {
     // TODO: Stub
 }

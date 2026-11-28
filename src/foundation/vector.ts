@@ -1,4 +1,6 @@
-/// methods do not mutate original vector
+/**
+ * 2D. Methods do not mutate object.
+ */
 export class Vector {
     public x: number;
     public y: number;
@@ -26,6 +28,10 @@ export class Vector {
 
     public copy(this: Vector): Vector {
         return new Vector(this.x, this.y);
+    }
+
+    public round(): Vector {
+        return new Vector(Math.round(this.x), Math.round(this.y));
     }
 
     public distance(comparitor: Vector): number {

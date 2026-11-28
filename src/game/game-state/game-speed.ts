@@ -19,7 +19,7 @@ export class GameSpeedManager {
         this.speedInterval = GAME_SPEED_INTERVALS;
     }
 
-    public getSpeedInterval(gameSpeed: GameSpeedNumber): number {
+    public getTickInterval(gameSpeed: GameSpeedNumber): number {
         return this.speedInterval[gameSpeed];
     }
 }

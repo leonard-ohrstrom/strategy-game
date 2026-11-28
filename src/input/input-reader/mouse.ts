@@ -13,12 +13,12 @@ export class MouseListener {
         return undefined;
     }
 
-    private initiateEventListener(canvas: HTMLCanvasElement) {
+    private initiateEventListener() {
         window.addEventListener("mousemove", (event) => {
             this.mousePos = new Vector(event.pageX, event.pageY);
         });
 
-        canvas.addEventListener("mousedown", (event) => {
+        window.addEventListener("mousedown", (event) => {
             const key: string | undefined = this.getMouseKey(event.button);
 
             if (key) {
@@ -39,18 +39,14 @@ export class MouseListener {
             this.mouseActiveKeys.clear();
             this.mouseFrameKeys.clear();
         });
-
-        canvas.addEventListener("contextmenu", (event) => { // prevents context menu on right click
-            event.preventDefault();
-        });
     }
 
-    public constructor(canvas: HTMLCanvasElement) {
+    public constructor() {
         this.mousePos = new Vector(0, 0);
         this.mouseActiveKeys = new Set<string>();
         this.mouseFrameKeys = new Set<string>();
 
-        this.initiateEventListener(canvas);
+        this.initiateEventListener();
     }
 
     public newFrame(): void {
@@ -58,14 +54,14 @@ export class MouseListener {
     }
 
     public position(): Vector {
-        return Vector.copy(this.mousePos);
+        return this.mousePos.copy();
     }
 
-    public keyActive(key: string): boolean {
-        return this.mouseActiveKeys.has(key);
+    public getActiveKeys(): readonly string[] {
+        return Array.from(this.mouseActiveKeys.values());
     }
 
-    public keyPressed(key: string): boolean {
-        return this.mouseFrameKeys.has(key);
+    public getPressedKeys(): readonly string[] {
+        return Array.from(this.mouseFrameKeys.values());
     }
 }

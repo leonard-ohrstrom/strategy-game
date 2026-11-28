@@ -1,32 +1,98 @@
-export class Country {
-    private tagValue: string;
-    private nameValue: string;
-    private colorValue: string; // HEX
+import { FileHandler } from "../../../foundation/file-handler.ts";
+import { Country } from "./country.ts";
 
-    public constructor(tag: string, name: string, color: string) {
-        this.tagValue = tag;
-        this.nameValue = name;
-        this.colorValue = color;
+type CountryRecord = {
+    readonly "tag": string
+    readonly "name": string,
+    readonly "color": string
+};
+
+function makeCountryRecord(tag: string, name: string, color: string): CountryRecord {
+    return {
+        "tag": tag,
+        "name": name,
+        "color": color
+    };
+}
+
+type CountryProperty = "name" | "color";
+type CountryData = Record<CountryProperty, string>
+type CountryConfig = Record<string, CountryData>
+
+export class CountryManager {
+    private readonly countries: Map<string, Country>;
+
+    private constructor() {
+        this.countries = new Map<string, Country>();
     }
 
-    // ACCESSORS
-    public get tag(): string {
-        return this.tagValue;
+    private async load(tagsJSONPath: string, configsINIPath: string): Promise<void> {
+        const countryTags: string[] = await FileHandler.readJSON(tagsJSONPath);
+        const countryData: CountryConfig = await FileHandler.readINI(configsINIPath);
+
+        for (const tag of countryTags) {
+            const nameValue = countryData[tag]['name'];
+            const colorValue = countryData[tag]['color'];
+            const country = new Country(tag, nameValue, colorValue);
+
+            this.countries.set(tag, country);configsINIPath
+        }
     }
 
-    public get name(): string {
-        return this.nameValue;
+    public static async create(tagsJSONPath: string, configsINIPath: string): Promise<CountryManager> {
+        const countryManager = new CountryManager();
+
+        await countryManager.load(tagsJSONPath, configsINIPath);
+
+        return countryManager;
     }
 
-    public get color(): string {
-        return this.colorValue;
+    public addTag(tag: string, name: string, color: string): void {
+        if (this.countries.has(tag)) {
+            throw new Error ("tag " + tag + " already taken");
+        }
+
+        const country = new Country(tag, name, color);
+
+        this.countries.set(tag, country);
     }
 
-    public set name(name: string) {
-        this.nameValue = name;
+    public deleteTag(tag: string): void {
+        const wasDeleted: boolean = this.countries.delete(tag);
+
+        if (!wasDeleted) {
+            throw new Error("tag " + tag + " does not exist");
+        }
     }
 
-    public set color(color: string) {
-        this.colorValue = color;
+    private getCountryClass(tag: string): Country {
+        const country = this.countries.get(tag);
+
+        if (country === undefined) {
+            throw new Error("missing tag " + tag);
+        }
+
+        return country;
+    }
+
+    public setName(tag: string, newName: string) {
+        const country = this.getCountryClass(tag);
+
+        country.name = newName;
+    }
+
+    public setColor(tag: string, newColor: string) {
+        const country = this.getCountryClass(tag);
+
+        country.color = newColor;
+    }
+
+    public getCountry(tag: string): CountryRecord {
+        const country = this.getCountryClass(tag);
+
+        const name = country.name;
+        const color = country.color;
+
+        return makeCountryRecord(tag, name, color);
     }
 }

@@ -4,14 +4,14 @@ export class KeyboardListener {
 
     private initiateKeyListeners(): void {
         window.addEventListener("keydown", (event) => {
-            const key: string = event.code.toLowerCase();
+            const key: string = event.key.toLowerCase();
 
             this.activeKeys.add(key);
             this.frameKeys.add(key);
         });
 
         window.addEventListener("keyup", (event) => {
-            const key: string = event.code.toLowerCase();
+            const key: string = event.key.toLowerCase();
 
             this.activeKeys.delete(key);
         });
@@ -33,11 +33,11 @@ export class KeyboardListener {
         this.frameKeys.clear();
     }
 
-    public keyActive(key: string): boolean {
-        return this.activeKeys.has(key);
+    public getActiveKeys(): readonly string[] {
+        return Array.from(this.activeKeys.values());
     }
 
-    public keyPressed(key: string): boolean {
-        return this.frameKeys.has(key);
+    public getPressedkeys(): readonly string[] {
+        return Array.from(this.frameKeys.values());
     }
 }

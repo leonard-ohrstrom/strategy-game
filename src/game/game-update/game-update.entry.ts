@@ -22,8 +22,8 @@ export class GameUpdate {
     }
 
     public update(gameState: GameState, deltaTime: number) {
-        const isPaused: boolean = gameState.paused;
-        const hasTimeIntervalPassed = () => deltaTime >= gameState.getUpdateInterval();
+        const isPaused = gameState.paused;
+        const hasTimeIntervalPassed = () => this.timeSinceTick >= gameState.getTickInterval();
 
         if (!isPaused && hasTimeIntervalPassed()) {
             this.tick(gameState);

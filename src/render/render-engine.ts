@@ -10,28 +10,25 @@ interface Renderer {
     endFrame(): void;
 }
 
-type pixiJSBlend = "normal" | "multiply" | "add" | "screen";
-
+type pixiJSBlend = "normal"|"multiply"|"add"|"screen";
 class PixiJSRenderer implements Renderer {
     private app: Application;
     private spritePool: Sprite[] = [];
     private activeSprites: number = 0;
 
-    private assetManager: AssetManager;
     private textureCache: Map<string, Texture>;
 
     private frameStarted: boolean = false;
 
-    private constructor(app: Application, assetManager: AssetManager, textureCache: Map<string, Texture>) {
-        this.assetManager = assetManager;
+    private constructor(app: Application, textureCache: Map<string, Texture>) {
         this.app = app;
         this.textureCache = textureCache;
     }
 
-    public static async create(): Promise<PixiJSRenderer> {
+    public static async create(assetManager: AssetManager): Promise<PixiJSRenderer> {
         // Create and initialize application
         const app: Application = new Application();
-        app.init({
+        await app.init({
             resizeTo: window,
             autoStart: false
         });
@@ -39,42 +36,33 @@ class PixiJSRenderer implements Renderer {
         // Add application to document body
         document.body.appendChild(app.canvas);
 
-        // load sheets in Assets
-        const assetManager: AssetManager = new AssetManager();
-
-        const sheetLabels: string[] = assetManager.getSheetLabels();
-        const sheetPaths: string[] = sheetLabels.map((sheetLabel) => assetManager.getSheetPath(sheetLabel));
-
+        // load sheet textures
+        const sheetPaths: readonly string[] = assetManager.getSheetPaths();
         await Assets.load(sheetPaths);
 
-        // save sprites in textureCache
+        // save sprites in cache
         const textureCache: Map<string, Texture> = new Map<string, Texture>();
-        const spriteLabels: string[] = assetManager.getSpriteLabels();
 
+        const spriteLabels: readonly string[] = assetManager.getSpriteLabels();
         for (const spriteLabel of spriteLabels) {
-            // calculate sprite frame values
+            // get sprite boundaries
             const spriteBoundary: Rectangle = assetManager.getSpriteBoundaries(spriteLabel);
 
-            const x0: number = spriteBoundary.x;
-            const y0: number = spriteBoundary.y;
-            const width: number = spriteBoundary.width;
-            const height: number = spriteBoundary.height;
-
-            // create sheet texture => sprite source
+            // make PixiJS Texture of sheet, create a Texture of the sprite from that (texture with only sprite's part of the sheet's texture)
             const sheetPath: string = assetManager.getSpritePath(spriteLabel);
             const sheetTexture: Texture = Texture.from(sheetPath);
             const source: TextureSource = sheetTexture.source;
 
             const spriteTexture: Texture = new Texture({
                 source: source,
-                frame: new pixiRectangle(x0, y0, width, height)
+                frame: new pixiRectangle(spriteBoundary.x, spriteBoundary.y, spriteBoundary.width, spriteBoundary.height)
             });
 
             // add texture to cache
             textureCache.set(spriteLabel, spriteTexture);
         }
 
-        const pixiJSRenderer: PixiJSRenderer = new PixiJSRenderer(app, assetManager, textureCache);
+        const pixiJSRenderer: PixiJSRenderer = new PixiJSRenderer(app, textureCache);
         return pixiJSRenderer;
     }
 
@@ -91,15 +79,17 @@ class PixiJSRenderer implements Renderer {
     /**
      * Draws a sprite on the canvas.
      * @param texturePath texture file path
-     * @param area area on screen to render the sprite
+     * @param target pixel-area of window to render the sprite on
      * @param layer sprite layer
      * @param color sprite coloring (optional)
      */
-    public drawSprite(texturePath: string, area: Rectangle, color?: string, alpha?: number, blend?: pixiJSBlend): void {
+    public drawSprite(texturePath: string, target: Rectangle, color?: string, alpha?: number, blend?: pixiJSBlend): void {
+        if(!this.frameStarted) throw new Error("frame not started");
+
         let sprite: Sprite;
-        const hasSpritePoolSpace: boolean = this.spritePool.length > this.activeSprites;
 
         // assign or create sprite
+        const hasSpritePoolSpace = this.spritePool.length > this.activeSprites;
         if (hasSpritePoolSpace) {
             sprite = this.spritePool[this.activeSprites];
         } else {
@@ -111,43 +101,22 @@ class PixiJSRenderer implements Renderer {
         }
 
         // set sprite to render order
-        let texture: Texture | undefined = this.textureCache.get(texturePath);
+        let texture: Texture|undefined = this.textureCache.get(texturePath);
 
         if (!texture) {
-            console.warn(`could not find Texture of ${texturePath} in cache`);
-            texture = Texture.from(texturePath);
-            this.textureCache.set(texturePath, texture);
+            throw new Error(`texture path ${texturePath} not in cache`);
         }
 
         sprite.texture = texture;
 
-        sprite.anchor = 0;
 
-        sprite.position.set(
-            area.x,
-            area.y
-        );
+        sprite.position.set(target.x, target.y);
+        sprite.width = target.width;
+        sprite.height = target.height;
 
-        sprite.width = area.width;
-        sprite.height = area.height;
-
-        if (color) {
-            sprite.tint = color;
-        } else {
-            sprite.tint = 0xffffff;
-        }
-
-        if (alpha) {
-            sprite.alpha = alpha;
-        } else {
-            sprite.alpha = 1.0;
-        }
-
-        if (blend) {
-            sprite.blendMode = blend;
-        } else {
-            sprite.blendMode = "normal";
-        }
+        sprite.tint = color ?? 0xffffff;
+        sprite.alpha = alpha ?? 1.0;
+        sprite.blendMode = blend ?? "normal";
 
         sprite.visible = true;
 
@@ -178,8 +147,9 @@ export class RenderEngine {
         this.renderer = renderer;
     }
 
-    public static async create(): Promise<RenderEngine> {
-        const renderer: Renderer = await PixiJSRenderer.create();
+    public static async create(assetManager: AssetManager): Promise<RenderEngine> {
+        const renderer: Renderer = await PixiJSRenderer.create(assetManager);
+
         return new RenderEngine(renderer);
     }
 

@@ -23,12 +23,12 @@ afterEach(() => {
 /// TESTS ///
 /////////////
 
-test('construct game loop', () => {
-    const gameLoop: Game = new Game();
+test('construct game loop', async () => {
+    const gameLoop: Game = await Game.create();
     expect(gameLoop).toBeInstanceOf(Game);
 });
 
-test('run gameloop (no crash)', () => {
-    const gameLoop: Game = new Game();
+test('run gameloop (no crash)', async () => {
+    const gameLoop: Game = await Game.create();
     gameLoop.run();
 });
