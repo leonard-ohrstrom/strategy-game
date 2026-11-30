@@ -7,8 +7,8 @@ type LogicalAction =
     | "camera_move_left"
     | "camera_move_right"
     // map interaction
-    | "select"
-    | "unselect"
+    | "generic_select"
+    | "generic_deselect"
     // troop interaction
     | "troop_movement_set"
     | "troop_movement_queue"
@@ -19,9 +19,9 @@ const FRAME_MAPPINGS: Record<string, LogicalAction> = {
     "+": "camera_zoom_in",
     "-": "camera_zoom_out",
 
-    // map interaction
-    "mouseLeft": "select",
-    "escape": "unselect",
+    // game interaction
+    "mouseLeft": "generic_select",
+    "escape": "generic_deselect",
 
     // troop interaction
     "mouseRight": "troop_movement_set"

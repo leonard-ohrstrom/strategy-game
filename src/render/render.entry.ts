@@ -36,7 +36,5 @@ export class RenderManager {
         const renderQueue: RenderOrder[] = this.renderPlanner.planStateRender(gameState, this.camera);
 
         this.renderer.renderState(renderQueue);
-
-        this.camera.update(deltaTime);
     }
 }

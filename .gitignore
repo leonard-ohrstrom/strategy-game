@@ -2,7 +2,6 @@
 node_modules/
 
 # Dependency cruiser reports and artifacts
-.dependency-cruiser.cjs
 dependency-graph.svg
 
 # Vitest reports and artifacts

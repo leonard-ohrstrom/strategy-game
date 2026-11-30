@@ -31,12 +31,14 @@ export class Game {
         this.renderManager = renderManager;
     }
 
-    public setInput(input: InputState) {
-        this.input = input;
+    private initiateListeners(input: InputContract) {
+        this.gameUpdate.initiateListeners(input);
     }
 
-    public initiateListeners(input: InputContract) {
-        // foward to submodules
+    public setInput(input: InputState) {
+        this.input = input;
+
+        this.initiateListeners(input);
     }
 
     private update(deltaTime: number): void {
@@ -47,17 +49,17 @@ export class Game {
         }
 
         if (this.input) {
-            this.input.update();
+            this.input.update(deltaTime);
         }
     }
 
     private tickLoop = (timestamp: number): void => {
-    const deltaTime: number = timestamp - this.lastTick;
-    this.lastTick = timestamp;
+        const deltaTime: number = timestamp - this.lastTick;
+        this.lastTick = timestamp;
 
-    this.update(deltaTime);
+        this.update(deltaTime);
 
-    requestAnimationFrame(this.tickLoop);
+        requestAnimationFrame(this.tickLoop);
     }
 
     public run(): void {

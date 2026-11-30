@@ -2,7 +2,7 @@ import { type InputContract } from "../foundation/input-contract";
 import { InputReader } from "./input-reader/input-reader.entry";
 import { KEY_MAPPINGS } from "./key-mappings";
 
-type HandlerFn = (arg?: unknown) => void;
+type HandlerFn = (arg: unknown) => void;
 
 export class InputState implements InputContract {
     private readonly events: Map<string, Set<HandlerFn>>;
@@ -31,22 +31,22 @@ export class InputState implements InputContract {
         }
     }
 
-    public emitEvent(logicalAction: string, arg?: unknown): void {
+    public emitEvent(logicalAction: string, arg: unknown): void {
         this.events.get(logicalAction)?.forEach(event => event(arg));
         console.log(logicalAction);
     }
 
-    public update(): void {
+    public update(deltaTime: number): void {
         // emit event for each held key
         this.inputReader.getKeys().active.forEach(key => {
             const logicalAction: string | undefined = KEY_MAPPINGS["held"][key];
-            if (logicalAction) this.emitEvent(logicalAction);
+            if (logicalAction) this.emitEvent(logicalAction, deltaTime);
         });
 
         // emit event for each pressed key
         this.inputReader.getKeys().pressed.forEach(key => {
             const logicalAction: string | undefined = KEY_MAPPINGS["frame"][key];
-            if (logicalAction) this.emitEvent(logicalAction);
+            if (logicalAction) this.emitEvent(logicalAction, deltaTime);
         });
 
         this.inputReader.newFrame();

@@ -4,25 +4,13 @@ import { Vector } from "../foundation/vector";
 const MAX_ZOOM = 1;
 const MIN_ZOOM = 1/16;
 
-
 export class Camera {
     private position: Vector;
     private zoomValue: number;
 
-    // queued movements
-    private moveUp: boolean;
-    private moveDown: boolean;
-    private moveLeft: boolean;
-    private moveRight: boolean;
-
     constructor() {
         this.position = new Vector(0, 0);
         this.zoomValue = 1;
-
-        this.moveUp = false;
-        this.moveDown = false;
-        this.moveLeft = false;
-        this.moveRight = false;
     }
 
     private zoomIncrease(): void {
@@ -37,22 +25,21 @@ export class Camera {
         input.addEventListener("camera_zoom_in", () => this.zoomIncrease());
         input.addEventListener("camera_zoom_out", () => this.zoomDecrease());
 
-        input.addEventListener("camera_move_up", () => this.moveUp = true);
-        input.addEventListener("camera_move_down", () => this.moveDown = true);
-        input.addEventListener("camera_move_left", () => this.moveLeft = true);
-        input.addEventListener("camera_move_right", () => this.moveRight = true);
-    }
+        input.addEventListener("camera_move_up", (deltaTime: unknown) => {
+            if (typeof deltaTime === "number") this.position.y -= deltaTime * 1 / this.zoomValue;
+        });
 
-    public update(deltaTime: number) {
-        if (this.moveUp) this.position.y -= deltaTime * 1 / this.zoomValue;
-        if (this.moveDown) this.position.y += deltaTime * 1 / this.zoomValue;
-        if (this.moveLeft) this.position.x -= deltaTime * 1 / this.zoomValue;
-        if (this.moveRight) this.position.x += deltaTime * 1 / this.zoomValue;
+        input.addEventListener("camera_move_down", (deltaTime: unknown) => {
+            if (typeof deltaTime === "number") this.position.y += deltaTime * 1 / this.zoomValue;
+        });
 
-        this.moveUp = false;
-        this.moveDown = false;
-        this.moveLeft = false;
-        this.moveRight = false;
+        input.addEventListener("camera_move_left", (deltaTime: unknown) => {
+            if (typeof deltaTime === "number") this.position.x -= deltaTime * 1 / this.zoomValue;
+        });
+
+        input.addEventListener("camera_move_right", (deltaTime: unknown) => {
+            if (typeof deltaTime === "number") this.position.x += deltaTime * 1 / this.zoomValue;
+        });
     }
 
     public pos(): Vector {

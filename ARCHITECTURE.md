@@ -13,6 +13,7 @@ The following naming conventions are used for files and data in the project:
 - **Booleans** start with *is*, *has*, *can*, or *should*.
 
 * **Public entry points** end with *.entry.ts*.
+* **Test files** end with *.test.ts*, preceded by the tested module's name.
 
 True constants are fixed, broadly applicable values with a well-established meaning. Ordinary constants are values declared with const that are local to a particular implementation or context.
 
@@ -23,6 +24,7 @@ A module may import another module if at least one condition holds:
 1. **Public Hierarchy Package** — The target is the entry point of a sibling or descendant package.
 2. **Internal Implementation** — The target is an implementation module belonging to the same package.
 3. **Foundation** — The target is a top-level foundational module.
+4. **Module Test** — The module is a test module for the target.
 
 The following restrictions apply:
 
