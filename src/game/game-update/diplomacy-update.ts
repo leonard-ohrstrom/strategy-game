@@ -4,6 +4,6 @@ export class DiplomacyUpdater {
     // TODO: Stub
 
     public tick(gameState: GameState) {
-
+        
     }
 }

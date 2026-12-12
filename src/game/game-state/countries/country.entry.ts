@@ -1,4 +1,4 @@
-import { FileHandler } from "../../../foundation/file-handler.ts";
+import { FileHandler } from "@global/foundation/file-handler.ts";
 import { Country } from "./country.ts";
 
 type CountryRecord = {

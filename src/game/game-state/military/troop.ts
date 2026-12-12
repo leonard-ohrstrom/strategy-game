@@ -1,4 +1,4 @@
-import type { Vector } from "../../../foundation/vector";
+import type { Vector } from "@global/foundation/vector";
 
 export class Troop {
     public readonly id: number;

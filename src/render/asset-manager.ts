@@ -1,4 +1,4 @@
-import { Rectangle } from "../foundation/rectangle"
+import { Rectangle } from "@global/foundation/rectangle"
 import { SPRITES } from "./asset-sprite-data";
 import { TERRAIN_TO_SPRITE_LABEL } from "./asset-terrain";
 

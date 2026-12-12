@@ -1,5 +1,5 @@
 import { Application, Assets, Rectangle as pixiRectangle, Sprite, Texture, TextureSource } from "pixi.js";
-import { Rectangle } from "../foundation/rectangle";
+import { Rectangle } from "@global/foundation/rectangle";
 import { AssetManager } from "./asset-manager";
 import { type RenderOrder } from "./render-planner";
 
@@ -48,7 +48,7 @@ class PixiJSRenderer implements Renderer {
             // get sprite boundaries
             const spriteBoundary: Rectangle = assetManager.getSpriteBoundaries(spriteLabel);
 
-            // make PixiJS Texture of sheet, create a Texture of the sprite from that (texture with only sprite's part of the sheet's texture)
+            // make PixiJS Texture of sheet, create a Texture of the sprite
             const sheetPath: string = assetManager.getSpritePath(spriteLabel);
             const sheetTexture: Texture = Texture.from(sheetPath);
             const source: TextureSource = sheetTexture.source;
@@ -159,10 +159,7 @@ export class RenderEngine {
 
         // Draw every render order in queue
         for (const renderOrder of renderQueue) {
-            const path: string = renderOrder.texture;
-            const area: Rectangle = renderOrder.target;
-
-            this.renderer.drawSprite(path, area);
+            this.renderer.drawSprite(renderOrder.texture, renderOrder.target, renderOrder.color, renderOrder.alpha, renderOrder.blend);
         }
 
         // end frame

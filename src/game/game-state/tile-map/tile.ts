@@ -1,14 +1,18 @@
 export class Tile {
+    private readonly terrainValue: string;
     private ownerValue: string | null;
     public controller: string | null;
     private readonly unitsValue: Set<number>;
-    public readonly terrain: string;
 
-    public constructor(terrain: string, controller: string | null, owner: string | null, unitIDs: readonly number[]) {
-        this.terrain = terrain;
+    public constructor(terrain: string, owner: string | null, controller: string | null, unitIDs: readonly number[]) {
+        this.terrainValue = terrain;
         this.ownerValue = owner;
-        this.controller = controller;
+        this.controller = controller ?? owner;
         this.unitsValue = new Set(unitIDs);
+    }
+
+    public get terrain(): string {
+        return this.terrainValue;
     }
 
     public get owner(): string | null {

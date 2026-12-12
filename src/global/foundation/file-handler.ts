@@ -23,7 +23,7 @@ export class FileHandler {
         const response = await fetch(publicPath);
 
         if (!response.ok) {
-            throw new Error("Failed to load config of " + publicPath);
+            throw new Error("invalid response from " + publicPath);
         }
 
         const data: any = await response.json();
@@ -32,22 +32,26 @@ export class FileHandler {
     }
 
     public static writeJSON(data: unknown, filename: string): void {
-        const json = JSON.stringify(data, null, 2);
+        try {
+            const json = JSON.stringify(data, null, 2);
 
-        const blob = new Blob([json], {
-            type: "application/json"
-        });
+            const blob = new Blob([json], {
+                type: "application/json"
+            });
 
-        const url = URL.createObjectURL(blob);
+            const url = URL.createObjectURL(blob);
 
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = filename;
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = filename;
 
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
 
-        URL.revokeObjectURL(url);
+            URL.revokeObjectURL(url);
+        } catch (error) {
+            throw new Error("could not writeJSON " + filename + "\n" + error);
+        }
     }
 }

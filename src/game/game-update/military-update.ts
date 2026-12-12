@@ -1,10 +1,21 @@
-import type { InputContract } from "../../foundation/input-contract";
 import { GameState } from "../game-state/game-state.entry";
 
 export class MilitaryUpdater {
-    // TODO: Stub
+    private readonly selectedTroops: Set<number>;
+
+    public constructor() {
+        this.selectedTroops = new Set<number>();
+    }
 
     public tick(gameState: GameState) {
         
+    }
+
+    public setSelectedTroop(id: number|null) {
+        this.selectedTroops.clear();
+
+        if (id) {
+            this.selectedTroops.add(id);
+        }
     }
 }

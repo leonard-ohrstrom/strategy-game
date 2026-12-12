@@ -23,7 +23,7 @@ A module may import another module if at least one condition holds:
 
 1. **Public Hierarchy Package** — The target is the entry point of a sibling or descendant package.
 2. **Internal Implementation** — The target is an implementation module belonging to the same package.
-3. **Foundation** — The target is a top-level foundational module.
+3. **Global** — The target is a top-level global or sub-directory module.
 4. **Module Test** — The module is a test module for the target.
 
 The following restrictions apply:

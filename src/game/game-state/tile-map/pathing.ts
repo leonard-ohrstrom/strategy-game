@@ -1,5 +1,5 @@
-import { LRUCache } from "../../../foundation/cache";
-import { Vector } from "../../../foundation/vector";
+import { LRUCache } from "@global/foundation/cache";
+import { Vector } from "@global/foundation/vector";
 import type { Tile } from "./tile";
 
 type Path = readonly Vector[];

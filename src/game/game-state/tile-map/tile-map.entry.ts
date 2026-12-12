@@ -1,5 +1,5 @@
-import { FileHandler } from "../../../foundation/file-handler";
-import type { Vector } from "../../../foundation/vector";
+import { FileHandler } from "@global/foundation/file-handler";
+import type { Vector } from "@global/foundation/vector";
 import { PathingManager } from "./pathing";
 import { Tile } from "./tile";
 
@@ -11,14 +11,14 @@ type TileRecord = {
 }
 
 type JSONTile = {
+    "terrainValue": string
     "ownerValue": string|null,
     "controllerValue": string|null,
     "unitIDsValue": number[],
-    "terrainValue": string
 }
 
 function parseJSONTile(jTile: JSONTile): Tile {
-    return new Tile(jTile.terrainValue, jTile.controllerValue, jTile.ownerValue, jTile.unitIDsValue);
+    return new Tile(jTile.terrainValue, jTile.ownerValue, jTile.controllerValue, jTile.unitIDsValue);
 }
 
 function makeTileRecord(terrain: string, owner: string | null, controller: string | null, units: readonly number[]): TileRecord {
@@ -47,19 +47,17 @@ export class TileManager {
     }
 
     public static async create(tileDataPath: string): Promise<TileManager> {
-        const jGrid: JSONTile[][] = await FileHandler.readJSON(tileDataPath);
+        const jsonGrid: JSONTile[][] = await FileHandler.readJSON(tileDataPath);
 
-        // parse JSONTile[][] -> Tile[][]
-        const tGrid: Tile[][] = [];
-        for (let x = 0; x < jGrid.length; x++) {
-            tGrid[x] = [];
-
-            for (let y = 0; y < jGrid[x].length; y++) {
-                tGrid[x][y] = parseJSONTile(jGrid[x][y]);
+        const tileGrid: Tile[][] = [];
+        for (let x = 0; x < jsonGrid.length; x++) {
+            tileGrid[x] = [];
+            for (let y = 0; y < jsonGrid[x].length; y++) {
+                tileGrid[x][y] = parseJSONTile(jsonGrid[x][y]);
             }
         }
 
-        const tileManager: TileManager = new TileManager(tGrid);
+        const tileManager = new TileManager(tileGrid);
 
         return tileManager;
     }
@@ -86,6 +84,6 @@ export class TileManager {
     }
 
     public getPath(start: Vector, end: Vector): readonly Vector[] | null {
-        return this.pather.getPath(start, end, (t: Tile) => true, 0);
+        return this.pather.getPath(start, end, () => true, 0);
     }
 }

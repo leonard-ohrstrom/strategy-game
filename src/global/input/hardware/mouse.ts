@@ -1,4 +1,4 @@
-import { Vector } from "../../foundation/vector";
+import { Vector } from "@global/foundation/vector";
 
 export class MouseListener {
     private mousePos: Vector;
@@ -49,7 +49,7 @@ export class MouseListener {
         this.initiateEventListener();
     }
 
-    public newFrame(): void {
+    public clearPressedKeys(): void {
         this.mouseFrameKeys.clear();
     }
 

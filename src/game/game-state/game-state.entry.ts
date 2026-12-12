@@ -17,15 +17,15 @@ export class GameState {
         this.tiles = tileManager;
         this.troops = new TroopManager();
 
-        this.paused = false; // TOFIX: Initialize as true when input is fixed (game can be unpaused)
+        this.paused = false; // TOFIX: pausing and unpausing
         this.gameSpeedManager = new GameSpeedManager();
         this.speed = 3;
     }
 
     public static async create(): Promise<GameState> {
-        const countryManager = await CountryManager.create("./data/countries/countries.json", "./data/countries/country_config.ini");
+        const countryManager = await CountryManager.create("data/countries/countries.json", "data/countries/country_config.ini");
 
-        const tileManager = await TileManager.create("/data/tile-map/1936-tile.json");
+        const tileManager = await TileManager.create("data/tile-map/1936.json");
 
         return new GameState(countryManager, tileManager);
     }

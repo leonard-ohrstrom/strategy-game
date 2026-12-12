@@ -1,4 +1,4 @@
-import { Rectangle } from "../foundation/rectangle"
+import { Rectangle } from "@global/foundation/rectangle"
 
 type SpriteRecord = {
     path: string,

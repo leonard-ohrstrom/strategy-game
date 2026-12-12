@@ -29,7 +29,7 @@ export class KeyboardListener {
         this.initiateKeyListeners();
     }
 
-    public newFrame(): void {
+    public clearPressedKeys(): void {
         this.frameKeys.clear();
     }
 

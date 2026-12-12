@@ -207,7 +207,7 @@ module.exports = {
     exclude : {
       // path: an array of regular expressions in strings to match against
       path: process.env.DEPCRUISE_EXCLUDE
-            ? ["^src/foundation/", "\\.test\\.ts$", "^node_modules/"]
+            ? ["^src/global/", "\\.test\\.ts$", "^node_modules/"]
             : []
     },
 
