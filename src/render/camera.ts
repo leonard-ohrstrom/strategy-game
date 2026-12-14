@@ -2,7 +2,7 @@ import { Vector } from "@global/foundation/vector";
 import type { ActionEventBus } from "@global/input/action/action-event-bus.entry";
 
 const MAX_ZOOM = 1;
-const MIN_ZOOM = 1/16;
+const MIN_ZOOM = 1/(2**7);
 
 export class Camera {
     protected position: Vector;

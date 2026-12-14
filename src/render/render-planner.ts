@@ -260,6 +260,10 @@ export class RenderPlanner {
     /// PLANNING RENDER ///
 
     public planStateRender(gameState: GameState): RenderOrder[] {
+        // set detail with respect to camera zoom
+        const detailLimit = 5; // how many times we can zoom out before skipping
+        this.detail = 1 / Math.min(1, this.camera.zoom() * 2 ** detailLimit);
+
         const renderQueue: RenderOrder[] = [];
 
         // declare render groups
@@ -272,8 +276,8 @@ export class RenderPlanner {
         // generate renders of tiles visible on screen
         const margin: number = 2; // 2 tiles margin
         const renderTiles = this.getCornerTiles(margin, gameState.tiles.width, gameState.tiles.height);
-        for (let x = renderTiles.start.x; x <= renderTiles.end.x; x++) {
-            for (let y = renderTiles.start.y; y <= renderTiles.end.y; y++) {
+        for (let x = renderTiles.start.x; x <= renderTiles.end.x; x += this.detail) {
+            for (let y = renderTiles.start.y; y <= renderTiles.end.y; y += this.detail) {
                 const tileData = gameState.tiles.getTile(x, y);
                 try {
                     // ground
