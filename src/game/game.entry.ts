@@ -1,27 +1,28 @@
-import { InputActionManager } from "@global/input/input-action-manager.entry";
+import { InputActionManager } from "@global/input/input-event-emitter.entry";
 import { RenderManager } from "../render/render.entry";
 import { GameState } from "./game-state/game-state.entry";
 import { GameUpdate } from "./game-update/game-update.entry";
 import { InputState } from "@global/input/hardware/input-state.entry";
 import { ActionEventBus } from "@global/input/action/action-event-bus.entry";
+import { UIState } from "./ui-state/ui-state.entry";
 
 export class Game {
     private lastTick: number;
 
     private gameState: GameState;
     private gameUpdate: GameUpdate;
+    private uiState: UIState;
 
     private renderManager?: RenderManager;
 
-    private input: InputActionManager;
+    private input?: InputActionManager;
 
     private constructor(gameState: GameState) {
         this.lastTick = 0;
 
         this.gameState = gameState;
         this.gameUpdate = new GameUpdate();
-
-        this.input = new InputActionManager(new InputState(), new ActionEventBus()); // TODO: remove after testing
+        this.uiState = new UIState();
     }
 
     public static async create(): Promise<Game> {
@@ -34,9 +35,20 @@ export class Game {
         this.renderManager = renderManager;
     }
 
+    public setEventListeners(eventBus: ActionEventBus): void {
+        const inputState = new InputState();
+
+        this.input = new InputActionManager(inputState, eventBus);
+
+        this.uiState.setEventListeners(eventBus);
+    }
+
     private update(deltaTime: number): void {
         this.gameUpdate.update(this.gameState, deltaTime);
-        this.input.update(deltaTime);
+
+        if (this.input) {
+            this.input.update(deltaTime);
+        }
 
         if (this.renderManager) {
             this.renderManager.renderState(this.gameState);

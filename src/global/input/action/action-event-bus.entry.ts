@@ -1,5 +1,5 @@
 import type { Vector } from "@global/foundation/vector";
-import type { GenericAction, GeometricAction, TimedAction } from "./defined-actions";
+import type { GenericAction, GeometricAction, OtherAction, TimedAction } from "./defined-actions";
 
 type EventHandler<T> = (arg: T) => void;
 type Unsubscribe = () => void;
@@ -7,11 +7,13 @@ export class ActionEventBus {
     private timedHandlers: Map<TimedAction, Set<EventHandler<number>>>;
     private geometricHandlers: Map<GeometricAction, Set<EventHandler<Vector>>>;
     private genericHandlers: Map<GenericAction, Set<EventHandler<undefined>>>;
+    private otherHandlers: Map<OtherAction, Set<EventHandler<unknown>>>;
 
     public constructor() {
         this.timedHandlers = new Map();
         this.geometricHandlers = new Map();
         this.genericHandlers = new Map();
+        this.otherHandlers = new Map();
     }
 
     private addHandler<T>(map: Map<string, Set<EventHandler<T>>>, logicalAction: string, handler: EventHandler<T>): Unsubscribe {
@@ -47,20 +49,27 @@ export class ActionEventBus {
         return this.addHandler(this.genericHandlers, logicalAction, handler);
     }
 
+    public addOtherListener(logicalAction: OtherAction, handler: EventHandler<unknown>): Unsubscribe {
+        return this.addHandler(this.otherHandlers, logicalAction, handler);
+    }
+
     private emitEvent<T>(map: Map<string, Set<EventHandler<T>>>, logicalAction: string, arg: T): void {
-        console.log(logicalAction);
         map.get(logicalAction)?.forEach(fn => fn(arg));
     }
 
-    public emitTimedEvent(logicalAction: TimedAction, deltaTime: number) {
+    public emitTimedEvent(logicalAction: TimedAction, deltaTime: number): void {
         this.emitEvent(this.timedHandlers, logicalAction, deltaTime);
     }
 
-    public emitGeometricEvent(logicalAction: GeometricAction, vector: Vector) {
+    public emitGeometricEvent(logicalAction: GeometricAction, vector: Vector): void {
         this.emitEvent(this.geometricHandlers, logicalAction, vector);
     }
 
-    public emitGenericEvent(logicalAction: GenericAction) {
+    public emitGenericEvent(logicalAction: GenericAction): void {
         this.emitEvent(this.genericHandlers, logicalAction, undefined);
+    }
+
+    public emitOtherEvent(logicalAction: OtherAction, arg: unknown): void {
+        this.emitEvent(this.otherHandlers, logicalAction, arg);
     }
 }

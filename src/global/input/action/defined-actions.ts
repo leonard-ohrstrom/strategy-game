@@ -4,8 +4,6 @@ export type TimedAction =
     | "camera_move_left"
     | "camera_move_right"
 
-    | "troop_movement_stop";
-
 export type GeometricAction =
     "tile_selected";
 
@@ -17,4 +15,8 @@ export type GenericAction =
     | "map_deselect"
 
     | "troop_movement_set"
-    | "troop_movement_queue";
+    | "troop_movement_queue"
+    | "troop_movement_stop";
+
+export type OtherAction =
+    "troop_selected"; // number: id

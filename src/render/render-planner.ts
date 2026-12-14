@@ -98,7 +98,7 @@ export class RenderPlanner {
     }
 
     private getDetailRender(x: number, y: number, terrain: string): RenderOrder|undefined {
-        const detailLabel = terrain + "_detail";
+        const detailLabel = "tile_" + terrain + "_detail";
 
         if (!this.assetManager.hasLabel(detailLabel)) {
             return undefined;
@@ -240,6 +240,21 @@ export class RenderPlanner {
         const globalPositionRect = this.antiZoomAndOffsetTarget(positionRect);
 
         return new Vector(globalPositionRect.x, globalPositionRect.y);
+    }
+
+    public screenToTile(position: Vector): Vector {
+        const globalPos = this.screenToWorldPosition(position);
+        const tileDimensions = this.assetManager.getSpriteBoundaries("tile").factor(this.camera.zoom());
+
+        const tileY = Math.floor(globalPos.y / (tileDimensions.height * 0.75));
+        let tileX: number;
+        if (tileY % 2 === 0) {
+            tileX = Math.floor(globalPos.x / tileDimensions.width);
+        } else {
+            tileX = Math.floor(globalPos.x / tileDimensions.width - 0.5);
+        }
+
+        return new Vector(tileX, tileY);
     }
 
     /// PLANNING RENDER ///
