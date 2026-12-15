@@ -147,7 +147,7 @@ export class RenderPlanner {
     /// TILE CULLING
 
     /**
-     * **Tiles may be out of bounds, use method GetCornerTiles instead**
+     * **Tiles may be out of bounds, use method getCornerTiles.**
      */
     private getRawCornerTiles(): { start: Vector, end: Vector } {
         const windowSize = this.getScreenDimensions();
@@ -173,34 +173,22 @@ export class RenderPlanner {
     }
 
    /**
-    * *Method ensures tiles are not out of bounds.*
+    * *Ensures tile-y is not out of bounds.*
     * @param margin tiles of margin (not pixels!)
     * @returns Top-left corner and bottom-right corner of tiles that can be seen on screen
     */
-    private getCornerTiles(margin: number, mapWidth: number, mapHeight: number): { start: Vector, end: Vector } {
+    private getCornerTiles(margin: number, mapHeight: number): { start: Vector, end: Vector } {
         const corners = this.getRawCornerTiles();
 
-        let startX = corners.start.x - margin;
         let startY = corners.start.y - margin;
-
-        startX = Math.floor(startX / this.detail) * this.detail; // ensure we start on multiple of detail
         startY = Math.floor(startY / this.detail) * this.detail; // ensure we start on multiple of detail
-
-        startX = Math.max(0, startX);
         startY = Math.max(0, startY);
+        const start = new Vector(corners.start.x, startY);
 
-        const start = new Vector(startX, startY);
-
-        let endX = corners.end.x + margin;
         let endY = corners.end.y + margin;
-
-        endX = Math.min(endX, mapWidth - 1);
         endY = Math.min(endY, mapHeight - 1);
-
-        endX = Math.floor(endX / this.detail) * this.detail; // ensure we end on multiple of detail
         endY = Math.floor(endY / this.detail) * this.detail; // ensure we end on multiple of detail
-
-        const end = new Vector(endX, endY);
+        const end = new Vector(corners.end.x, endY);
 
         return { start, end };
     }
@@ -261,7 +249,7 @@ export class RenderPlanner {
 
     public planStateRender(gameState: GameState): RenderOrder[] {
         // set detail with respect to camera zoom
-        const detailLimit = 5; // how many times we can zoom out before skipping
+        const detailLimit = 4; // how many times we can zoom out before skipping
         this.detail = 1 / Math.min(1, this.camera.zoom() * 2 ** detailLimit);
 
         const renderQueue: RenderOrder[] = [];
@@ -274,30 +262,32 @@ export class RenderPlanner {
         const troopRenders: RenderOrder[] = [];
 
         // generate renders of tiles visible on screen
-        const margin: number = 2; // 2 tiles margin
-        const renderTiles = this.getCornerTiles(margin, gameState.tiles.width, gameState.tiles.height);
+        const margin: number = 2;
+        const renderTiles = this.getCornerTiles(margin, gameState.tiles.height);
+
+        const width = gameState.tiles.width;
+
+        const mod = (n: number, m: number) => ((n % m) + m) % m;
+
         for (let x = renderTiles.start.x; x <= renderTiles.end.x; x += this.detail) {
             for (let y = renderTiles.start.y; y <= renderTiles.end.y; y += this.detail) {
-                const tileData = gameState.tiles.getTile(x, y);
-                try {
-                    // ground
-                    baseRenders.push(this.getBaseRender(x, y, tileData.terrain));
-                    const detailRender: RenderOrder|undefined = this.getDetailRender(x, y, tileData.terrain)
-                    if (detailRender) detailRenders.push(detailRender);
+                const tileX = mod(x, width);
+                const tileData = gameState.tiles.getTile(tileX, y);
 
-                    // political
-                    const ownerRender: RenderOrder|undefined = this.getOwnerRender(x, y, tileData.owner);
-                    if (ownerRender) ownerRenders.push(ownerRender);
-                    const occcupantRender: RenderOrder|undefined = this.getOccupationRender(x, y, tileData.owner, tileData.controller);
-                    if (occcupantRender) occupationRenders.push(occcupantRender);
+                // ground
+                baseRenders.push(this.getBaseRender(x, y, tileData.terrain));
+                const detailRender: RenderOrder|undefined = this.getDetailRender(x, y, tileData.terrain)
+                if (detailRender) detailRenders.push(detailRender);
 
-                    // troop
-                    const troopRender: RenderOrder|undefined = this.getTroopRender(x, y, tileData.units);
-                    if (troopRender) troopRenders.push(troopRender);
-                } catch (error) {
-                    console.error(`Failed planning render of tile(${x}, ${y}): ${tileData} \n ${error}`);
-                    throw error;
-                }
+                // political
+                const ownerRender: RenderOrder|undefined = this.getOwnerRender(x, y, tileData.owner);
+                if (ownerRender) ownerRenders.push(ownerRender);
+                const occcupantRender: RenderOrder|undefined = this.getOccupationRender(x, y, tileData.owner, tileData.controller);
+                if (occcupantRender) occupationRenders.push(occcupantRender);
+
+                // troop
+                const troopRender: RenderOrder|undefined = this.getTroopRender(x, y, tileData.units);
+                if (troopRender) troopRenders.push(troopRender);
             }
         }
 
