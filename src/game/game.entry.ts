@@ -1,8 +1,7 @@
-import { InputActionManager } from "@global/input/input-event-emitter.entry";
+import { InputManager } from "@global/input/input-manager";
 import { RenderManager } from "../render/render.entry";
 import { GameState } from "./game-state/game-state.entry";
 import { GameUpdate } from "./game-update/game-update.entry";
-import { InputState } from "@global/input/hardware/input-state.entry";
 import { ActionEventBus } from "@global/input/action/action-event-bus.entry";
 import { UIState } from "./ui-state/ui-state.entry";
 
@@ -15,7 +14,8 @@ export class Game {
 
     private renderManager?: RenderManager;
 
-    private input?: InputActionManager;
+    private inputManager?: InputManager;
+    private eventBus?: ActionEventBus;
 
     private constructor(gameState: GameState) {
         this.lastTick = 0;
@@ -35,10 +35,9 @@ export class Game {
         this.renderManager = renderManager;
     }
 
-    public setEventListeners(eventBus: ActionEventBus): void {
-        const inputState = new InputState();
-
-        this.input = new InputActionManager(inputState, eventBus);
+    public setInput(eventBus: ActionEventBus): void {
+        this.eventBus = eventBus;
+        this.inputManager = new InputManager(eventBus);
 
         this.uiState.setEventListeners(eventBus);
     }
@@ -46,12 +45,18 @@ export class Game {
     private update(deltaTime: number): void {
         this.gameUpdate.update(this.gameState, deltaTime);
 
-        if (this.input) {
-            this.input.update(deltaTime);
+        if (this.inputManager) {
+            this.inputManager.update(deltaTime);
+        }
+
+        if (this.inputManager && this.renderManager) {
+            const mouse = this.inputManager.mousePos();
+
+            this.eventBus?.emitGeometricEvent("tile_hovered", this.renderManager.screenToTile(mouse, this.gameState));
         }
 
         if (this.renderManager) {
-            this.renderManager.renderState(this.gameState);
+            this.renderManager.renderState(this.gameState, this.uiState);
         }
     }
 

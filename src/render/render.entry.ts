@@ -4,6 +4,8 @@ import { AssetManager } from "./asset-manager";
 import { Camera } from "./camera";
 import { RenderEngine } from "./render-engine";
 import { type RenderOrder, RenderPlanner } from "./render-planner";
+import type { Vector } from "@global/foundation/vector";
+import type { UIState } from "../game/ui-state/ui-state.entry";
 
 export class RenderManager {
     private renderPlanner: RenderPlanner;
@@ -33,8 +35,16 @@ export class RenderManager {
         this.camera.setEventListeners(eventBus);
     }
 
-    public renderState(gameState: GameState): void {
+    public screenToTile(screenPixel: Vector, gameState: GameState) {
+        return this.renderPlanner.screenToTile(screenPixel, gameState);
+    }
+
+    public renderState(gameState: GameState, uiState?: UIState): void {
         const renderQueue: RenderOrder[] = this.renderPlanner.planStateRender(gameState);
+
+        if (uiState) {
+            renderQueue.push(...this.renderPlanner.planUIRender(uiState));
+        }
 
         this.renderer.renderState(renderQueue);
     }

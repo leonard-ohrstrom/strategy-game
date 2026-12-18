@@ -5,7 +5,7 @@ export type TimedAction =
     | "camera_move_right"
 
 export type GeometricAction =
-    "tile_selected";
+    "tile_hovered";
 
 export type GenericAction =
     "camera_zoom_in"

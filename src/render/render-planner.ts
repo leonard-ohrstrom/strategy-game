@@ -4,6 +4,7 @@ import { GameState } from "../game/game-state/game-state.entry";
 import { AssetManager } from "./asset-manager";
 import { Camera } from "./camera";
 import { COUNTRY_COLORS } from "./country-visuals";
+import type { UIState } from "../game/ui-state/ui-state.entry";
 
 export type RenderOrder = {
     texture: string,
@@ -22,6 +23,8 @@ function makeRenderOrder(texture: string, target: Rectangle, color?: string, alp
         blend: blend
     };
 }
+
+const mod = (n: number, m: number) => ((n % m) + m) % m;
 
 export class RenderPlanner {
     private assetManager: AssetManager;
@@ -65,7 +68,8 @@ export class RenderPlanner {
 
         const textureDimension: Rectangle = this.assetManager.getSpriteBoundaries(texture);
         const textureHeightToWidth = textureDimension.height / textureDimension.width;
-        const scaledHeight = tileDimension.width * textureHeightToWidth; // image height for fitting inside tile width without stretching
+        // image height for fitting inside tile by width without stretching texture
+        const scaledHeight = tileDimension.width * textureHeightToWidth;
 
         let targetDimensions: Rectangle;
         const isEvenLayer = position.y % (2 * this.detail) === 0;
@@ -144,6 +148,18 @@ export class RenderPlanner {
         return makeRenderOrder("troop", target);
     }
 
+    private getHoveredRender(x: number, y: number) {
+        const target: Rectangle = this.renderOnGrid("tile", "tile_selecting", new Vector(x, y));
+
+        return makeRenderOrder("tile_selecting", target, "yellow", 0.6);
+    }
+
+    private getSelectedRender(x: number, y: number) {
+        const target: Rectangle = this.renderOnGrid("tile", "tile_selected", new Vector(x, y));
+
+        return makeRenderOrder("tile_selected", target, "yellow", 0.8);
+    }
+
     /// TILE CULLING
 
     /**
@@ -152,8 +168,8 @@ export class RenderPlanner {
     private getRawCornerTiles(): { start: Vector, end: Vector } {
         const windowSize = this.getScreenDimensions();
 
-        let displayedArea: Rectangle = new Rectangle(0, 0, windowSize.x, windowSize.y); // area on display (by definition from origin to the user's window's dimensions)
-        displayedArea = this.antiZoomAndOffsetTarget(displayedArea); // area displayed by global position instead
+        let displayedArea: Rectangle = new Rectangle(0, 0, windowSize.x, windowSize.y);
+        displayedArea = this.antiZoomAndOffsetTarget(displayedArea); // by global position
     
         const tileDimensions: Rectangle = this.assetManager.getSpriteBoundaries("tile");
         const tileWidth = tileDimensions.width; // pixel per tileX
@@ -165,11 +181,18 @@ export class RenderPlanner {
 
         const cornerPixelX = displayedArea.x + displayedArea.width;
         const cornerPixelY = displayedArea.y + displayedArea.height;
-        const endX = Math.floor(cornerPixelX / tileWidth); // pixel end / pixel per tileX = end tileX
-        const endY = Math.floor(cornerPixelY / tileHeight); // pixel end / pixel per tileY = end tileY
+        const endX = Math.ceil(cornerPixelX / tileWidth); // pixel end / pixel per tileX = end tileX
+        const endY = Math.ceil(cornerPixelY / tileHeight); // pixel end / pixel per tileY = end tileY
         const end = new Vector(endX, endY);
 
         return { start, end };
+    }
+
+    /**
+     * Rounds *number* down to closest number divisible by *alignment*
+     */
+    private alignByFloor(number: number, alignment: number): number {
+        return Math.floor(number / alignment) * alignment;
     }
 
    /**
@@ -180,15 +203,21 @@ export class RenderPlanner {
     private getCornerTiles(margin: number, mapHeight: number): { start: Vector, end: Vector } {
         const corners = this.getRawCornerTiles();
 
+        const startX = this.alignByFloor(corners.start.x - margin, this.detail);;
+
         let startY = corners.start.y - margin;
-        startY = Math.floor(startY / this.detail) * this.detail; // ensure we start on multiple of detail
+        startY = this.alignByFloor(startY, this.detail);
         startY = Math.max(0, startY);
-        const start = new Vector(corners.start.x, startY);
+
+        const start = new Vector(startX, startY);
+
+        const endX = this.alignByFloor(corners.end.x + margin, this.detail);
 
         let endY = corners.end.y + margin;
         endY = Math.min(endY, mapHeight - 1);
-        endY = Math.floor(endY / this.detail) * this.detail; // ensure we end on multiple of detail
-        const end = new Vector(corners.end.x, endY);
+        endY = this.alignByFloor(endY, this.detail);
+
+        const end = new Vector(endX, endY);
 
         return { start, end };
     }
@@ -230,16 +259,16 @@ export class RenderPlanner {
         return new Vector(globalPositionRect.x, globalPositionRect.y);
     }
 
-    public screenToTile(position: Vector): Vector {
+    public screenToTile(position: Vector, gameState: GameState): Vector {
         const globalPos = this.screenToWorldPosition(position);
-        const tileDimensions = this.assetManager.getSpriteBoundaries("tile").factor(this.camera.zoom());
+        const tileDimensions = this.assetManager.getSpriteBoundaries("tile");
 
-        const tileY = Math.floor(globalPos.y / (tileDimensions.height * 0.75));
+        const tileY = Math.ceil(globalPos.y / (tileDimensions.height * 0.75));
         let tileX: number;
         if (tileY % 2 === 0) {
-            tileX = Math.floor(globalPos.x / tileDimensions.width);
+            tileX = mod(Math.floor(globalPos.x / tileDimensions.width), gameState.tiles.width);
         } else {
-            tileX = Math.floor(globalPos.x / tileDimensions.width - 0.5);
+            tileX = mod(Math.floor(globalPos.x / (tileDimensions.width) - 0.5), gameState.tiles.width);
         }
 
         return new Vector(tileX, tileY);
@@ -262,16 +291,12 @@ export class RenderPlanner {
         const troopRenders: RenderOrder[] = [];
 
         // generate renders of tiles visible on screen
-        const margin: number = 2;
+        const margin: number = 4;
         const renderTiles = this.getCornerTiles(margin, gameState.tiles.height);
-
-        const width = gameState.tiles.width;
-
-        const mod = (n: number, m: number) => ((n % m) + m) % m;
 
         for (let x = renderTiles.start.x; x <= renderTiles.end.x; x += this.detail) {
             for (let y = renderTiles.start.y; y <= renderTiles.end.y; y += this.detail) {
-                const tileX = mod(x, width);
+                const tileX = mod(x, gameState.tiles.width);
                 const tileData = gameState.tiles.getTile(tileX, y);
 
                 // ground
@@ -297,6 +322,31 @@ export class RenderPlanner {
         renderQueue.push(...ownerRenders);
         renderQueue.push(...occupationRenders);
         renderQueue.push(...troopRenders);
+
+        // transform by camera state
+        renderQueue.forEach(renderOrder => renderOrder.target = this.zoomAndOffsetTarget(renderOrder.target));
+
+        return renderQueue;
+    }
+
+    public planUIRender(uiState: UIState): RenderOrder[] {
+        const renderQueue: RenderOrder[] = [];
+
+        // hovered tile
+        const hovered = uiState.getHoveredTile();
+        if (hovered) {
+            const [x, y] = [this.alignByFloor(hovered.x, this.detail), this.alignByFloor(hovered.y, this.detail)];
+            const render = this.getHoveredRender(x, y);
+            renderQueue.push(render);
+        }
+
+        // selected tile
+        const selected = uiState.getSelectedTile();
+        if (selected) {
+            const [x, y] = [this.alignByFloor(selected.x, this.detail), this.alignByFloor(selected.y, this.detail)];
+            const render = this.getSelectedRender(x, y);
+            renderQueue.push(render);
+        }
 
         // transform by camera state
         renderQueue.forEach(renderOrder => renderOrder.target = this.zoomAndOffsetTarget(renderOrder.target));

@@ -1,14 +1,16 @@
+import type { Vector } from "@global/foundation/vector";
 import type { ActionEventBus } from "./action/action-event-bus.entry";
 import type { GenericAction, TimedAction } from "./action/defined-actions";
 import { HELD_BINDINGS, PRESSED_BINDINGS, type ActionBindings } from "./action/key-action-bindings";
-import type { InputState } from "./hardware/input-state.entry";
+import { InputState } from "./hardware/input-state";
 
-export class InputActionManager {
+export class InputManager {
     private inputState: InputState;
     private eventBus: ActionEventBus;
 
-    public constructor(inputState: InputState, eventBus: ActionEventBus) {
-        this.inputState = inputState;
+    public constructor(eventBus: ActionEventBus) {
+        this.inputState = new InputState();
+
         this.eventBus = eventBus;
     }
 
@@ -20,6 +22,10 @@ export class InputActionManager {
         }
 
         return bindingKeys.every(key => activeKeys.includes(key));
+    }
+
+    public mousePos(): Vector {
+        return this.inputState.mousePos();
     }
 
     private bindingSatisfiedHeld(logicalAction: TimedAction, heldKeys: readonly string[]): boolean {

@@ -13,8 +13,12 @@ export class UIState {
     }
 
     public setEventListeners(eventBus: ActionEventBus): void {
-        eventBus.addGeometricListener("tile_selected", point => {
-            this.selectedTile = point;
+        eventBus.addGenericListener("map_select", () => {
+            this.selectedTile = this.hoveredTile;
+        });
+
+        eventBus.addGeometricListener("tile_hovered", point => {
+            this.hoveredTile = point;
         });
 
         eventBus.addGenericListener("map_deselect", () => {

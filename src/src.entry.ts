@@ -9,7 +9,7 @@ export async function boot(): Promise<void> {
     gameLoop.setRenderer(renderManager);
 
     const eventBus = new ActionEventBus();
-    gameLoop.setEventListeners(eventBus);
+    gameLoop.setInput(eventBus);
     renderManager.setEventListeners(eventBus);
 
     gameLoop.run();
