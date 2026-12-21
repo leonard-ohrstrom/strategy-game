@@ -7,26 +7,23 @@ type TileRecord = {
     readonly "terrain": string,
     readonly "owner": string | null,
     readonly "controller": string | null,
-    readonly "units": readonly number[]
 }
 
 type JSONTile = {
     "terrainValue": string
     "ownerValue": string|null,
     "controllerValue": string|null,
-    "unitIDsValue": number[],
 }
 
 function parseJSONTile(jTile: JSONTile): Tile {
-    return new Tile(jTile.terrainValue, jTile.ownerValue, jTile.controllerValue, jTile.unitIDsValue);
+    return new Tile(jTile.terrainValue, jTile.ownerValue, jTile.controllerValue);
 }
 
-function makeTileRecord(terrain: string, owner: string | null, controller: string | null, units: readonly number[]): TileRecord {
+function makeTileRecord(terrain: string, owner: string | null, controller: string | null): TileRecord {
     return {
         "terrain": terrain,
         "owner": owner,
-        "controller": controller,
-        "units": units
+        "controller": controller
     }
 }
 
@@ -75,12 +72,11 @@ export class TileManager {
             throw new Error("non tile instance");
         }
 
-        const terrainValue = tile.terrain;
-        const ownerValue = tile.owner;
-        const controllerValue = tile.controller;
-        const unitsValue = tile.units;
+        const terrainValue = tile.getTerrain();
+        const ownerValue = tile.getOwner();
+        const controllerValue = tile.getController();
 
-        return makeTileRecord(terrainValue, ownerValue, controllerValue, unitsValue);
+        return makeTileRecord(terrainValue, ownerValue, controllerValue);
     }
 
     public getPath(start: Vector, end: Vector): readonly Vector[] | null {

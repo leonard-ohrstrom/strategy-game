@@ -138,11 +138,7 @@ export class RenderPlanner {
         return makeRenderOrder("tile_occupant", target, occupantColor, 0.67);
     }
 
-    private getTroopRender(x: number, y: number, troops: readonly number[]): RenderOrder|undefined {
-        if (troops.length === 0) {
-            return undefined;
-        }
-
+    private getTroopRender(x: number, y: number): RenderOrder {
         const target: Rectangle = this.renderOnGrid("tile", "troop", new Vector(x, y));
 
         return makeRenderOrder("troop", target);
@@ -311,8 +307,8 @@ export class RenderPlanner {
                 if (occcupantRender) occupationRenders.push(occcupantRender);
 
                 // troop
-                const troopRender: RenderOrder|undefined = this.getTroopRender(x, y, tileData.units);
-                if (troopRender) troopRenders.push(troopRender);
+                const hasTroops = gameState.troops.getIDsByTile(new Vector(x, y)).length > 0;
+                if (hasTroops) troopRenders.push(this.getTroopRender(x, y));
             }
         }
 

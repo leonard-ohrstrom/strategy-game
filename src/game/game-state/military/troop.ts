@@ -6,7 +6,7 @@ export class Troop {
 
     private position: Vector;
 
-    private nextPosition: Vector | null;
+    private nextPosition: Vector|null;
     private movementQueue: Vector[];
     private movementPercentage: number;
 
@@ -21,7 +21,18 @@ export class Troop {
         this.movementPercentage = 0;
     }
 
-    public tickMovement(): Vector {
+    public getPosition(): Vector {
+        return this.position.copy();
+    }
+
+    public isMoving(): boolean {
+        return this.nextPosition !== null || this.movementQueue.length > 0;
+    }
+
+    /**
+     * @returns true if position changed
+     */
+    public tickMovement(): boolean {
         const hasArrived: boolean = this.movementPercentage >= 1;
 
         if (!this.nextPosition) {
@@ -33,12 +44,14 @@ export class Troop {
                 this.position = this.nextPosition;
                 this.movementPercentage = 0;
                 this.nextPosition = this.movementQueue.shift() ?? null;
+
+                return true;
             } else {
                 this.movementPercentage += 0.1; // TODO: Movement based on terrain
             }
         }
 
-        return this.position.copy();
+        return false;
     }
 
     /**

@@ -8,7 +8,7 @@ export class MilitaryUpdater {
     }
 
     public tick(gameState: GameState) {
-        
+        gameState.troops.tick();
     }
 
     public setSelectedTroop(id: number|null) {

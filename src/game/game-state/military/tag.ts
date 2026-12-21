@@ -1,9 +1,9 @@
 export class IDManager {
-    private tagNumber: number;
+    private highestID: number;
     private readonly recycledIDs: number[];
 
     public constructor() {
-        this.tagNumber = 0;
+        this.highestID = 0;
         this.recycledIDs = [];
     }
 
@@ -11,8 +11,8 @@ export class IDManager {
         let id = this.recycledIDs.pop();
 
         if (id === undefined) {
-            id = this.tagNumber;
-            this.tagNumber++;
+            id = this.highestID;
+            this.highestID++;
         }
 
         return id;
