@@ -1,0 +1,65 @@
+#god-menu {
+    font-family: "Segoe UI", sans-serif;
+
+    width: fit-content;
+    height: fit-content;
+    padding-right: 4px;
+    padding-left: 4px;
+    overflow: auto;
+    box-sizing: border-box;
+
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin: 10px;
+
+    color: rgb(255, 255, 255);
+    text-decoration-color: black;
+    background-color: rgb(73, 72, 66);
+    border: 2px solid black;
+}
+
+#god-menu * {
+    box-sizing: inherit;
+
+    color: rgb(255, 255, 255);
+    background-color: rgb(56, 52, 45);
+    border-width: 2px;
+    border-color: rgb(40, 40, 40);
+}
+
+#god-menu.minimized {
+    height: 25px;
+    overflow: hidden;
+}
+
+#god-menu.minimized #god-apply {
+    display: none;
+}
+
+#god-x, #god-y {
+    width: 24px;
+
+    text-align: center;
+}
+
+#god-minimize {
+    font-weight: bold;
+    font-size: small;
+    text-align: center;
+
+    height: 16px;
+    aspect-ratio: 1;
+    padding: 0;
+
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin: 2px;
+
+    color: rgb(255, 212, 133);
+}
+
+#god-apply {
+    margin: 4px;
+}

@@ -3,17 +3,52 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>stg</title>
+  <title>STG</title>
   <style type="text/css">
+    /* God menu */
+    @import url(src/browser-ui/god-menu.css);
+
+    /* Background (typically not seen) */
     html, body {
       margin: 0;
-      padding: 0;
-      border: 0px;
       overflow: hidden;
+      background-image: url(assets/mockup.jpg);
+      background-size: cover;
     }
   </style>
 </head>
 <body>
-  <script type="module" src="./src/src.entry.ts"></script>
+  <!-- God Menu -->
+  <div id="god-menu" class="minimized">
+    God Menu
+    <button id="god-minimize"> - </button>
+    <br>
+
+    Tile:
+    <input id="god-x" placeholder="x">
+    <input id="god-y" placeholder="y">
+    <br>
+
+    Action:
+    <select id="god-action">
+      <option value="god-add-troop">Add Troop</option>
+      <option value="god-remove-troop">Remove Troop</option>
+      <option value="god-set-owner">Set Owner</option>
+      <option value="god-set-controller">Set Controller</option>
+      <option value="god-get-tile">Read Tile</option>
+      <option value="god-get-troop">Troops On Tile</option>
+    </select>
+    <br>
+
+    Input:
+    <input type="text" id="god-input" size="12"> <br>
+
+    <!-- god apply button -->
+    <input type="button" id="god-apply" value="Apply">
+  </div>
+  <!-- God Menu script -->
+  <script type="module" src="src/browser-ui/god-menu.ts"></script>
+  <!-- Game -->
+  <script type="module" src="src/src.entry.ts"></script>
 </body>
 </html>
