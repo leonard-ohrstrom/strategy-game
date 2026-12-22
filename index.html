@@ -19,9 +19,9 @@
 </head>
 <body>
   <!-- God Menu -->
-  <div id="god-menu" class="minimized">
+  <div id="god-menu">
     God Menu
-    <button id="god-minimize"> - </button>
+    <button id="god-minimize">-</button>
     <br>
 
     Tile:
@@ -31,20 +31,22 @@
 
     Action:
     <select id="god-action">
-      <option value="god-add-troop">Add Troop</option>
-      <option value="god-remove-troop">Remove Troop</option>
-      <option value="god-set-owner">Set Owner</option>
-      <option value="god-set-controller">Set Controller</option>
-      <option value="god-get-tile">Read Tile</option>
-      <option value="god-get-troop">Troops On Tile</option>
+      <option value="add-troop">Add Troop</option>
+      <option value="remove-troop">Remove Troop</option>
+      <option value="set-owner">Set Owner</option>
+      <option value="set-controller">Set Controller</option>
+      <option value="get-tile">Read Tile</option>
+      <option value="get-troop">Troops On Tile</option>
     </select>
     <br>
 
     Input:
-    <input type="text" id="god-input" size="12"> <br>
+    <input type="text" id="god-input" size="12">
+    <br>
+    <br>
 
     <!-- god apply button -->
-    <input type="button" id="god-apply" value="Apply">
+    <button id="god-apply"> Apply </button>
   </div>
   <!-- God Menu script -->
   <script type="module" src="src/browser-ui/god-menu.ts"></script>

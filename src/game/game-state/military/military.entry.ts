@@ -1,6 +1,7 @@
 import type { Vector } from "@global/foundation/vector";
 import { IDManager } from "./tag";
 import { Troop } from "./troop";
+import { uiEventBus } from "@global/listeners/ui-bus/ui-bus.entry";
 
 type TroopRecord = {
     id: number,
@@ -15,12 +16,41 @@ export class TroopManager {
     private readonly troopsID: Map<number, Troop>;
     // position -> troops
     private readonly troopsPos: Map<string, Set<Troop>>;
+    
+    private initiateGodListeners(): void {
+        uiEventBus.addGodHandler("troop_add", (input) => {
+            const point = input[0];
+            const owner = input[1];
+
+            this.makeTroop(owner, point);
+        });
+
+        uiEventBus.addGodHandler("troop_remove", (input) => {
+            const point = input[0];
+
+            for (const id of this.getIDsByTile(point)) {
+                this.deleteTroop(id);
+            }
+        });
+
+        uiEventBus.addGodHandler("read_troop", (input) => {
+            const point = input[0];
+
+            console.log("troops on " + point.toString());
+            for (const id of this.getIDsByTile(point)) {
+                const troop = this.getTroop(id);
+                console.log(`${id}: ${troop}`);
+            }
+        });
+    }
 
     public constructor() {
         this.idManager = new IDManager();
 
         this.troopsID = new Map();
         this.troopsPos = new Map();
+
+        this.initiateGodListeners();
     }
 
     public getTroop(id: number): TroopRecord|undefined {

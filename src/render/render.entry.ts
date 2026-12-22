@@ -1,4 +1,4 @@
-import type { ActionEventBus } from "@global/input/action/action-event-bus.entry";
+import type { ActionEventBus } from "@global/listeners/action-bus/action-bus.entry";
 import { GameState } from "../game/game-state/game-state.entry";
 import { AssetManager } from "./asset-manager";
 import { Camera } from "./camera";

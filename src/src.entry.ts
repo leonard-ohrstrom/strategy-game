@@ -1,18 +1,19 @@
-import { ActionEventBus } from "@global/input/action/action-event-bus.entry";
-import { Game } from "./game/game.entry";
+import { actionEventBus } from "@global/listeners/action-bus/action-bus.entry";
+import { GameObject } from "./game/game.entry";
 import { RenderManager } from "./render/render.entry";
+import { InputManager } from "@global/listeners/input-manager/input-manager.entry";
 
-export async function boot(): Promise<void> {
-    const gameLoop = await Game.create();
+async function boot(): Promise<void> {
+    const gameInstance = await GameObject.create();
 
     const renderManager = await RenderManager.create();
-    gameLoop.setRenderer(renderManager);
+    gameInstance.setRenderer(renderManager);
 
-    const eventBus = new ActionEventBus();
-    gameLoop.setInput(eventBus);
-    renderManager.setEventListeners(eventBus);
+    const inputManager = new InputManager(actionEventBus);
+    gameInstance.setInput(actionEventBus, inputManager);
+    renderManager.setEventListeners(actionEventBus);
 
-    gameLoop.run();
+    gameInstance.run();
 }
 
 boot();

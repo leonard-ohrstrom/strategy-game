@@ -5,7 +5,8 @@ export type TimedAction =
     | "camera_move_right"
 
 export type GeometricAction =
-    "tile_hovered";
+    "tile_hovered" // TODO: move to uiEventBus?
+    | "tile_selected";
 
 export type GenericAction =
     "camera_zoom_in"
@@ -17,6 +18,3 @@ export type GenericAction =
     | "troop_movement_set"
     | "troop_movement_queue"
     | "troop_movement_stop";
-
-export type OtherAction =
-    "troop_selected"; // number: id

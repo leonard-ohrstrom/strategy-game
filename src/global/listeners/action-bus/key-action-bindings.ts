@@ -1,4 +1,4 @@
-import type { GenericAction, TimedAction } from "./defined-actions";
+import type { GenericAction, TimedAction } from "./action-event-types";
 
 export type ActionBindings<T extends string> = Partial<Record<T, string[]>>;
 

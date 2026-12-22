@@ -1,5 +1,6 @@
 #god-menu {
     font-family: "Segoe UI", sans-serif;
+    line-height: 1.6;
 
     width: fit-content;
     height: fit-content;
@@ -38,7 +39,7 @@
 }
 
 #god-x, #god-y {
-    width: 24px;
+    width: 40px;
 
     text-align: center;
 }
@@ -57,7 +58,7 @@
     right: 0;
     margin: 2px;
 
-    color: rgb(255, 212, 133);
+    color: rgb(255, 214, 176);
 }
 
 #god-apply {

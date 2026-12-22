@@ -1,11 +1,11 @@
-import { InputManager } from "@global/input/input-manager";
+import type { InputManager } from "@global/listeners/input-manager/input-manager.entry";
 import { RenderManager } from "../render/render.entry";
 import { GameState } from "./game-state/game-state.entry";
 import { GameUpdate } from "./game-update/game-update.entry";
-import { ActionEventBus } from "@global/input/action/action-event-bus.entry";
+import type { ActionEventBus } from "@global/listeners/action-bus/action-bus.entry";
 import { UIState } from "./ui-state/ui-state.entry";
 
-export class Game {
+export class GameObject {
     private lastTick: number;
 
     private gameState: GameState;
@@ -25,19 +25,19 @@ export class Game {
         this.uiState = new UIState();
     }
 
-    public static async create(): Promise<Game> {
+    public static async create(): Promise<GameObject> {
         const gameState = await GameState.create();
 
-        return new Game(gameState);
+        return new GameObject(gameState);
     }
 
     public setRenderer(renderManager: RenderManager): void {
         this.renderManager = renderManager;
     }
 
-    public setInput(eventBus: ActionEventBus): void {
+    public setInput(eventBus: ActionEventBus, inputManager: InputManager): void {
         this.eventBus = eventBus;
-        this.inputManager = new InputManager(eventBus);
+        this.inputManager = inputManager;
 
         this.uiState.setEventListeners(eventBus);
     }

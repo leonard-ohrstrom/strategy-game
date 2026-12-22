@@ -2,8 +2,8 @@ export class KeyboardListener {
     private activeKeys: Set<string>;
     private frameKeys: Set<string>;
 
-    private initiateKeyListeners(): void {
-        window.addEventListener("keydown", (event) => {
+    private initiateKeyListeners(canvas: HTMLCanvasElement): void {
+        canvas.addEventListener("keydown", (event) => {
             const key: string = event.key.toLowerCase();
 
             this.activeKeys.add(key);
@@ -22,11 +22,11 @@ export class KeyboardListener {
         });
     }
 
-    public constructor() {
+    public constructor(canvas: HTMLCanvasElement) {
         this.activeKeys = new Set;
         this.frameKeys = new Set;
 
-        this.initiateKeyListeners();
+        this.initiateKeyListeners(canvas);
     }
 
     public clearPressedKeys(): void {

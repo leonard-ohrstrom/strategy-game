@@ -1,5 +1,5 @@
 import { expect, test, vi, beforeEach, afterEach } from 'vitest'
-import { Game } from './game.entry';
+import { GameObject } from './game.entry';
 
 //////////////
 /// Vitest ///
@@ -24,11 +24,11 @@ afterEach(() => {
 /////////////
 
 test('construct game loop', async () => {
-    const gameLoop: Game = await Game.create();
-    expect(gameLoop).toBeInstanceOf(Game);
+    const gameLoop: GameObject = await GameObject.create();
+    expect(gameLoop).toBeInstanceOf(GameObject);
 });
 
 test('run gameloop (no crash)', async () => {
-    const gameLoop: Game = await Game.create();
+    const gameLoop: GameObject = await GameObject.create();
     gameLoop.run();
 });

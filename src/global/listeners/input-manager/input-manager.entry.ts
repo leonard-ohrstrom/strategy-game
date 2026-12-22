@@ -1,7 +1,7 @@
 import type { Vector } from "@global/foundation/vector";
-import type { ActionEventBus } from "./action/action-event-bus.entry";
-import type { GenericAction, TimedAction } from "./action/defined-actions";
-import { HELD_BINDINGS, PRESSED_BINDINGS, type ActionBindings } from "./action/key-action-bindings";
+import type { ActionEventBus } from "../action-bus/action-bus.entry";
+import type { GenericAction, TimedAction } from "../action-bus/action-event-types";
+import { HELD_BINDINGS, PRESSED_BINDINGS, type ActionBindings } from "../action-bus/key-action-bindings";
 import { InputState } from "./hardware/input-state";
 
 export class InputManager {
@@ -9,7 +9,20 @@ export class InputManager {
     private eventBus: ActionEventBus;
 
     public constructor(eventBus: ActionEventBus) {
-        this.inputState = new InputState();
+        // get canvas
+        const canvas = document.querySelector("canvas");
+        if (!canvas) {
+            throw new Error("no canvas found");
+        }
+
+        // make canvas focusable
+        canvas.tabIndex = 0;
+        canvas.focus();
+        canvas.addEventListener("click", () => {
+            canvas.focus();
+        });
+
+        this.inputState = new InputState(canvas);
 
         this.eventBus = eventBus;
     }

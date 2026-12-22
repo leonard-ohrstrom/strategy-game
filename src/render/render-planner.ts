@@ -135,7 +135,7 @@ export class RenderPlanner {
         const target: Rectangle = this.renderOnGrid("tile", "tile_occupied", new Vector(x, y));
         const occupantColor = COUNTRY_COLORS[controllerTag];
 
-        return makeRenderOrder("tile_occupant", target, occupantColor, 0.67);
+        return makeRenderOrder("tile_occupied", target, occupantColor, 0.67);
     }
 
     private getTroopRender(x: number, y: number): RenderOrder {

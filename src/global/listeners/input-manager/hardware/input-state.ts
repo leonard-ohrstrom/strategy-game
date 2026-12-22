@@ -6,9 +6,9 @@ export class InputState {
     private readonly keyboardListener: KeyboardListener;
     private readonly mouseListener: MouseListener;
 
-    constructor() {
-        this.keyboardListener = new KeyboardListener();
-        this.mouseListener = new MouseListener();
+    constructor(canvas: HTMLCanvasElement) {
+        this.keyboardListener = new KeyboardListener(canvas);
+        this.mouseListener = new MouseListener(canvas);
     }
 
     public mousePos(): Vector {

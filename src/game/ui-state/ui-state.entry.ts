@@ -1,5 +1,5 @@
 import type { Vector } from "@global/foundation/vector";
-import type { ActionEventBus } from "@global/input/action/action-event-bus.entry";
+import type { ActionEventBus } from "@global/listeners/action-bus/action-bus.entry";
 
 export class UIState {
     private selectedTile: Vector|null;
@@ -15,6 +15,9 @@ export class UIState {
     public setEventListeners(eventBus: ActionEventBus): void {
         eventBus.addGenericListener("map_select", () => {
             this.selectedTile = this.hoveredTile;
+            if (this.selectedTile) {
+                eventBus.emitGeometricEvent("tile_selected", this.selectedTile);
+            }
         });
 
         eventBus.addGeometricListener("tile_hovered", point => {
@@ -24,14 +27,6 @@ export class UIState {
         eventBus.addGenericListener("map_deselect", () => {
             this.selectedTroops.clear();
             this.selectedTile = null;
-        });
-
-        eventBus.addOtherListener("troop_selected", (id) => {
-            if (typeof id !== "number") {
-                throw new Error("expected number as selected troop id");
-            }
-
-            this.selectedTroops.add(id);
         });
     }
 

@@ -13,12 +13,12 @@ export class MouseListener {
         return undefined;
     }
 
-    private initiateEventListener() {
+    private initiateEventListener(canvas: HTMLCanvasElement) {
         window.addEventListener("mousemove", (event) => {
             this.mousePos = new Vector(event.pageX, event.pageY);
         });
 
-        window.addEventListener("mousedown", (event) => {
+        canvas.addEventListener("mousedown", (event) => {
             const key: string | undefined = this.getMouseKey(event.button);
 
             if (key) {
@@ -41,12 +41,12 @@ export class MouseListener {
         });
     }
 
-    public constructor() {
+    public constructor(canvas: HTMLCanvasElement) {
         this.mousePos = new Vector(0, 0);
         this.mouseActiveKeys = new Set<string>();
         this.mouseFrameKeys = new Set<string>();
 
-        this.initiateEventListener();
+        this.initiateEventListener(canvas);
     }
 
     public clearPressedKeys(): void {

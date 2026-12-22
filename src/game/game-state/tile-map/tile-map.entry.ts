@@ -2,6 +2,7 @@ import { FileHandler } from "@global/foundation/file-handler";
 import type { Vector } from "@global/foundation/vector";
 import { PathingManager } from "./pathing";
 import { Tile } from "./tile";
+import { uiEventBus } from "@global/listeners/ui-bus/ui-bus.entry";
 
 type TileRecord = {
     readonly "terrain": string,
@@ -34,6 +35,31 @@ export class TileManager {
 
     private pather: PathingManager;
 
+    private initiateGodListeners() {
+        uiEventBus.addGodHandler("read_tile", arg => {
+            const point = arg[0];
+            console.log(this.getTile(point.x, point.y));
+        });
+
+        uiEventBus.addGodHandler("set_owner", arg => {
+            const point = arg[0];
+            let tag: string|null = arg[1];
+
+            if (tag === "") {
+                tag = null;
+            }
+
+            this.tileGrid[point.x][point.y].transferOwnership(tag);
+        });
+
+        uiEventBus.addGodHandler("set_controller", arg => {
+            const point = arg[0];
+            const tag = arg[1];
+
+            this.tileGrid[point.x][point.y].setController(tag);
+        });
+    }
+
     private constructor(tileGrid: Tile[][]) {
         this.tileGrid = tileGrid;
 
@@ -41,6 +67,8 @@ export class TileManager {
         this.height = tileGrid[0]?.length ?? 0;
 
         this.pather = new PathingManager(tileGrid);
+
+        this.initiateGodListeners();
     }
 
     public static async create(tileDataPath: string): Promise<TileManager> {
