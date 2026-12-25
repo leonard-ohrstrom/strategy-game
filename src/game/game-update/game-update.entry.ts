@@ -1,3 +1,4 @@
+import { gameEventBus } from "@global/listeners/game-bus/game-event-bus.entry";
 import { GameState } from "../game-state/game-state.entry";
 import { CombatUpdater } from "./combat-update";
 import { DiplomacyUpdater } from "./diplomacy-update";
@@ -27,6 +28,7 @@ export class GameUpdate {
 
         if (!isPaused && hasTimeIntervalPassed()) {
             this.tick(gameState);
+            gameEventBus.emitGameEvent("new_date", gameState.getDate());
             this.timeSinceTick = 0;
         } else if (!isPaused) {
             this.timeSinceTick += deltaTime;
@@ -34,6 +36,7 @@ export class GameUpdate {
     }
 
     public tick(gameState: GameState) {
+        gameState.incrementDate();
         this.diplomacyUpdater.tick(gameState);
         this.militaryUpdater.tick(gameState);
         this.combatUpdater.tick(gameState);

@@ -14,6 +14,19 @@ async function boot(): Promise<void> {
     renderManager.setEventListeners(actionEventBus);
 
     gameInstance.run();
+
+    const canvas = document.querySelector("canvas");
+    if (!canvas) {
+        throw new Error("could not find canvas");
+    }
+
+    // Make canvas focusable
+    canvas.addEventListener("click", () => {
+        canvas.focus();
+    });
+    // focus canvas
+    canvas.tabIndex = 0;
+    canvas.focus();
 }
 
 boot();

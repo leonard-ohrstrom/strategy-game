@@ -138,7 +138,7 @@ export class RenderPlanner {
         return makeRenderOrder("tile_occupied", target, occupantColor, 0.67);
     }
 
-    private getTroopRender(x: number, y: number): RenderOrder {
+    private makeTroopRender(x: number, y: number): RenderOrder {
         const target: Rectangle = this.renderOnGrid("tile", "troop", new Vector(x, y));
 
         return makeRenderOrder("troop", target);
@@ -191,6 +191,13 @@ export class RenderPlanner {
         return Math.floor(number / alignment) * alignment;
     }
 
+    /**
+     * Rounds *number* up to closest number divisible by *alignment*
+     */
+    private alignByCeil(number: number, alignment: number): number {
+        return Math.ceil(number / alignment) * alignment;
+    }
+
    /**
     * *Ensures tile-y is not out of bounds.*
     * @param margin tiles of margin (not pixels!)
@@ -199,7 +206,7 @@ export class RenderPlanner {
     private getCornerTiles(margin: number, mapHeight: number): { start: Vector, end: Vector } {
         const corners = this.getRawCornerTiles();
 
-        const startX = this.alignByFloor(corners.start.x - margin, this.detail);;
+        const startX = this.alignByFloor(corners.start.x - margin, this.detail);
 
         let startY = corners.start.y - margin;
         startY = this.alignByFloor(startY, this.detail);
@@ -207,7 +214,7 @@ export class RenderPlanner {
 
         const start = new Vector(startX, startY);
 
-        const endX = this.alignByFloor(corners.end.x + margin, this.detail);
+        const endX = this.alignByCeil(corners.end.x + margin, this.detail);
 
         let endY = corners.end.y + margin;
         endY = Math.min(endY, mapHeight - 1);
@@ -272,12 +279,14 @@ export class RenderPlanner {
 
     /// PLANNING RENDER ///
 
-    public planStateRender(gameState: GameState): RenderOrder[] {
+    public planStateRender(gameState: GameState, uiState: UIState): RenderOrder[] {
         // set detail with respect to camera zoom
         const detailLimit = 4; // how many times we can zoom out before skipping
         this.detail = 1 / Math.min(1, this.camera.zoom() * 2 ** detailLimit);
 
         const renderQueue: RenderOrder[] = [];
+
+        // === GAME STATE ===
 
         // declare render groups
         const baseRenders: RenderOrder[] = [];
@@ -285,6 +294,7 @@ export class RenderPlanner {
         const ownerRenders: RenderOrder[] = [];
         const occupationRenders: RenderOrder[] = [];
         const troopRenders: RenderOrder[] = [];
+        const uiRenders: RenderOrder[] = [];
 
         // generate renders of tiles visible on screen
         const margin: number = 4;
@@ -293,7 +303,10 @@ export class RenderPlanner {
         for (let x = renderTiles.start.x; x <= renderTiles.end.x; x += this.detail) {
             for (let y = renderTiles.start.y; y <= renderTiles.end.y; y += this.detail) {
                 const tileX = mod(x, gameState.tiles.width);
-                const tileData = gameState.tiles.getTile(tileX, y);
+                const tileY = y;
+                const tileXYVector = new Vector(tileX, tileY);
+
+                const tileData = gameState.tiles.getTile(tileX, tileY);
 
                 // ground
                 baseRenders.push(this.getBaseRender(x, y, tileData.terrain));
@@ -307,8 +320,21 @@ export class RenderPlanner {
                 if (occcupantRender) occupationRenders.push(occcupantRender);
 
                 // troop
-                const hasTroops = gameState.troops.getIDsByTile(new Vector(x, y)).length > 0;
-                if (hasTroops) troopRenders.push(this.getTroopRender(x, y));
+                const hasTroops = gameState.troops.getIDsByTile(tileXYVector).length > 0;
+                if (hasTroops) troopRenders.push(this.makeTroopRender(x, y));
+
+                /// === UI STATE ===
+                // hovered
+                const hoveredTile = uiState.getHoveredTile();
+                if (this.detail === 1 && hoveredTile && hoveredTile.equals(tileXYVector)) {
+                    if (hoveredTile.equals(tileXYVector)) uiRenders.push(this.getHoveredRender(x, y));
+                }
+
+                // selected
+                const selectedTile = uiState.getSelectedTile();
+                if (this.detail === 1 && selectedTile && selectedTile.equals(tileXYVector)) {
+                    if (selectedTile.equals(tileXYVector)) uiRenders.push(this.getSelectedRender(x, y));
+                }
             }
         }
 
@@ -318,31 +344,7 @@ export class RenderPlanner {
         renderQueue.push(...ownerRenders);
         renderQueue.push(...occupationRenders);
         renderQueue.push(...troopRenders);
-
-        // transform by camera state
-        renderQueue.forEach(renderOrder => renderOrder.target = this.zoomAndOffsetTarget(renderOrder.target));
-
-        return renderQueue;
-    }
-
-    public planUIRender(uiState: UIState): RenderOrder[] {
-        const renderQueue: RenderOrder[] = [];
-
-        // hovered tile
-        const hovered = uiState.getHoveredTile();
-        if (hovered) {
-            const [x, y] = [this.alignByFloor(hovered.x, this.detail), this.alignByFloor(hovered.y, this.detail)];
-            const render = this.getHoveredRender(x, y);
-            renderQueue.push(render);
-        }
-
-        // selected tile
-        const selected = uiState.getSelectedTile();
-        if (selected) {
-            const [x, y] = [this.alignByFloor(selected.x, this.detail), this.alignByFloor(selected.y, this.detail)];
-            const render = this.getSelectedRender(x, y);
-            renderQueue.push(render);
-        }
+        renderQueue.push(...uiRenders);
 
         // transform by camera state
         renderQueue.forEach(renderOrder => renderOrder.target = this.zoomAndOffsetTarget(renderOrder.target));

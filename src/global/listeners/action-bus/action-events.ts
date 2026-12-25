@@ -2,7 +2,7 @@ export type TimedAction =
     "camera_move_up"
     | "camera_move_down"
     | "camera_move_left"
-    | "camera_move_right"
+    | "camera_move_right";
 
 export type GeometricAction =
     "tile_hovered" // TODO: move to uiEventBus?
@@ -17,4 +17,9 @@ export type GenericAction =
 
     | "troop_movement_set"
     | "troop_movement_queue"
-    | "troop_movement_stop";
+    | "troop_movement_stop"
+
+    // time
+    | "pause_toggle"
+    | "decrease_time_speed"
+    | "increase_time_speed";

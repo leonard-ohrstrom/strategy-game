@@ -7,3 +7,7 @@ export function getElement(elementID: string): HTMLElement {
 
     return element as HTMLElement;
 }
+
+export function focusCanvas(): void {
+    document.querySelector("canvas")?.focus();
+}

@@ -23,7 +23,7 @@ export class Vector {
     }
 
     public equals(comparitor: Vector): boolean {
-    return this.x === comparitor.x && this.y === comparitor.y;
+        return this.x === comparitor.x && this.y === comparitor.y;
     }
 
     public copy(this: Vector): Vector {

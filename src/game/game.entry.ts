@@ -40,6 +40,8 @@ export class GameObject {
         this.inputManager = inputManager;
 
         this.uiState.setEventListeners(eventBus);
+
+        this.gameState.initListeners();
     }
 
     private update(deltaTime: number): void {

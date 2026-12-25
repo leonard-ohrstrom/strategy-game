@@ -1,18 +1,23 @@
 import { uiEventBus } from "@global/listeners/ui-bus/ui-bus.entry";
-import { getElement } from "./common";
+import { focusCanvas, getElement } from "./common";
 import { Vector } from "@global/foundation/vector";
 import { actionEventBus } from "@global/listeners/action-bus/action-bus.entry";
 
-const menu: HTMLElement = getElement("god-menu") as HTMLElement;
+const godMenu = getElement("god-menu") as HTMLElement;
 
-const applyButton: HTMLInputElement = getElement("god-apply") as HTMLInputElement;
-const minimizeButton: HTMLInputElement = getElement("god-minimize") as HTMLInputElement;
+const applyButton = getElement("god-apply") as HTMLInputElement;
+const minimizeButton = getElement("god-minimize") as HTMLInputElement;
 
 const inputX = getElement("god-x") as HTMLInputElement;
 const inputY = getElement("god-y") as HTMLInputElement;
 
 minimizeButton.onclick = () => {
-    menu.classList.toggle('minimized');
+    godMenu.classList.toggle('minimized');
+    if (godMenu.className === 'minimized') {
+        minimizeButton.textContent = "+";
+    } else {
+        minimizeButton.textContent = "-";
+    }
 };
 
 applyButton.onclick = () => {
@@ -66,4 +71,13 @@ actionEventBus.addGeometricListener("tile_selected", tile => {
 actionEventBus.addGenericListener("map_deselect", () => {
     inputX.value = "";
     inputY.value = "";
+});
+
+// dont lose focus on click
+godMenu.addEventListener("click", (event) => {
+    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) {
+        return;
+    }
+    
+    focusCanvas();
 });

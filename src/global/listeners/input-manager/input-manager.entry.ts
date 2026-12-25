@@ -1,7 +1,7 @@
 import type { Vector } from "@global/foundation/vector";
 import type { ActionEventBus } from "../action-bus/action-bus.entry";
-import type { GenericAction, TimedAction } from "../action-bus/action-event-types";
-import { HELD_BINDINGS, PRESSED_BINDINGS, type ActionBindings } from "../action-bus/key-action-bindings";
+import type { GenericAction, TimedAction } from "../action-bus/action-events";
+import { HELD_BINDINGS, PRESSED_BINDINGS, type ActionBindings } from "./key-action-bindings";
 import { InputState } from "./hardware/input-state";
 
 export class InputManager {
@@ -14,13 +14,6 @@ export class InputManager {
         if (!canvas) {
             throw new Error("no canvas found");
         }
-
-        // make canvas focusable
-        canvas.tabIndex = 0;
-        canvas.focus();
-        canvas.addEventListener("click", () => {
-            canvas.focus();
-        });
 
         this.inputState = new InputState(canvas);
 

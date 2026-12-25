@@ -153,7 +153,7 @@ export class RenderEngine {
         return new RenderEngine(renderer);
     }
 
-    public renderState(renderQueue: RenderOrder[]): void {
+    public render(renderQueue: RenderOrder[]): void {
         // start frame
         this.renderer.beginFrame();
 

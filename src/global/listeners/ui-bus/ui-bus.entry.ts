@@ -1,46 +1,32 @@
 import type { Vector } from "@global/foundation/vector";
-import type { GodMenuActions as GodMenuAction } from "./ui-event-types";
+import type { GodMenuAction as GodMenuAction, TimeMenuAction } from "./ui-event-types";
+import { EventBus, type EventHandler, type Unsubscribe } from "../event-bus";
 
-type EventHandler<T> = (arg: T) => void;
-type Unsubscribe = () => void;
-class UIEventBus {
+class UIEventBus extends EventBus {
     private godHandlers: Map<string, Set<EventHandler<[Vector, string]>>>;
+    private timeHandlers: Map<string, Set<EventHandler<undefined>>>;
 
     public constructor() {
+        super();
+
         this.godHandlers = new Map();
-    }
-
-    private addHandler<T>(map: Map<string, Set<EventHandler<T>>>, event: string, handler: EventHandler<T>): Unsubscribe {
-        let handlers = map.get(event);
-
-        if (!handlers) {
-            handlers = new Set();
-            map.set(event, handlers);
-        }
-
-        handlers.add(handler);
-
-        const removeHandlerFn = () => {
-            handlers.delete(handler);
-
-            if (handlers.size === 0) {
-                map.delete(event);
-            }
-        }
-
-        return removeHandlerFn;
+        this.timeHandlers = new Map();
     }
 
     public addGodHandler(event: GodMenuAction, handler: EventHandler<[Vector, string]>): Unsubscribe {
         return this.addHandler(this.godHandlers, event, handler);
     }
 
-    private emitEvent<T>(map: Map<string, Set<EventHandler<T>>>, event: string, arg: T): void {
-        map.get(event)?.forEach(fn => fn(arg));
+    public addTimeHandler(event: TimeMenuAction, handler: EventHandler<undefined>): Unsubscribe {
+        return this.addHandler(this.timeHandlers, event, handler);
     }
 
-    public emitGodEvent(event: GodMenuAction, arg: [Vector, string]) {
+    public emitGodEvent(event: GodMenuAction, arg: [Vector, string]): void {
         this.emitEvent(this.godHandlers, event, arg);
+    }
+
+    public emitTimeEvent(event: TimeMenuAction): void {
+        this.emitEvent(this.timeHandlers, event, undefined);
     }
 }
 

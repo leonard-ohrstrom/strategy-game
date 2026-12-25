@@ -39,13 +39,9 @@ export class RenderManager {
         return this.renderPlanner.screenToTile(screenPixel, gameState);
     }
 
-    public renderState(gameState: GameState, uiState?: UIState): void {
-        const renderQueue: RenderOrder[] = this.renderPlanner.planStateRender(gameState);
+    public renderState(gameState: GameState, uiState: UIState): void {
+        const renderQueue: RenderOrder[] = this.renderPlanner.planStateRender(gameState, uiState);
 
-        if (uiState) {
-            renderQueue.push(...this.renderPlanner.planUIRender(uiState));
-        }
-
-        this.renderer.renderState(renderQueue);
+        this.renderer.render(renderQueue);
     }
 }

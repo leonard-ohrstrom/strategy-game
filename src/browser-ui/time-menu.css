@@ -1,0 +1,76 @@
+#time-menu {
+    font-family: "Segoe UI", sans-serif;
+
+    width: fit-content;
+    height: fit-content;
+    padding: 4px;
+    overflow: auto;
+    box-sizing: border-box;
+
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 10px;
+
+    color: rgb(255, 255, 255);
+    background-color: rgb(73, 72, 66);
+    border: 2px outset rgb(73, 72, 66);
+}
+
+#time-menu * {
+    vertical-align: middle;
+    box-sizing: inherit;
+    display: inline-block;
+
+    color: rgb(255, 255, 255);
+    background-color: rgb(56, 52, 45);
+    border-width: 2px;
+    border-color: rgb(40, 40, 40);
+}
+
+#time-minus, #time-plus {
+    background-color: rgb(79, 88, 73);
+    color: rgb(255, 244, 220);
+
+    font-size: large;
+    font-weight: bold;
+
+    top: 0;
+    bottom: 0;
+    width: 32px;
+    height: 32px;
+}
+
+#time-clock {
+    box-sizing: content-box;
+
+    height: 30px;
+    width: max-content;
+
+    padding-left: 10px;
+    padding-right: 10px;
+    overflow: auto;
+    white-space: nowrap;
+
+    border-style: inset;
+}
+
+#time-pause {
+    font-weight: bold;
+    box-sizing: border-box;
+
+    height: 30px;
+    width: 30px;
+    margin-right: 3px;
+}
+
+#time-speed {
+    margin-left: 15px;
+
+    width: 30px;
+    height: 30px;
+
+    text-align: center;
+
+    border-style: inset;
+}

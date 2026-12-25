@@ -15,12 +15,12 @@
     margin: 10px;
 
     color: rgb(255, 255, 255);
-    text-decoration-color: black;
     background-color: rgb(73, 72, 66);
-    border: 2px solid black;
+    border: 2px outset rgb(73, 72, 66);
 }
 
 #god-menu * {
+    vertical-align: middle;
     box-sizing: inherit;
 
     color: rgb(255, 255, 255);
@@ -30,7 +30,7 @@
 }
 
 #god-menu.minimized {
-    height: 25px;
+    height: 30px;
     overflow: hidden;
 }
 
@@ -49,7 +49,7 @@
     font-size: small;
     text-align: center;
 
-    height: 16px;
+    width: 20px;
     aspect-ratio: 1;
     padding: 0;
 
@@ -62,5 +62,6 @@
 }
 
 #god-apply {
+    background-color: rgb(79, 88, 73);
     margin: 4px;
 }
