@@ -5,6 +5,7 @@ import { AssetManager } from "./asset-manager";
 import { Camera } from "./camera";
 import { COUNTRY_COLORS } from "./country-visuals";
 import type { UIState } from "../game/ui-state/ui-state.entry";
+import { actionEventBus } from "@global/listeners/action-bus/action-bus.entry";
 
 export type RenderOrder = {
     texture: string,
@@ -29,7 +30,7 @@ const mod = (n: number, m: number) => ((n % m) + m) % m;
 export class RenderPlanner {
     private assetManager: AssetManager;
 
-    private mapRenderMode: "political"|"terrain"|"strategic";
+    private mapRenderMode: "political"|"geography"|"strategic";
     private detail: number; // renders per tiles, >= 1
 
     private camera: Camera;
@@ -49,6 +50,36 @@ export class RenderPlanner {
 
     private getScreenCentre(): Vector {
         return this.getScreenDimensions().scale(0.5).round();
+    }
+
+    public initEventListeners(): void {
+        actionEventBus.addGenericListener("cycle_map_mode", () => {
+            switch (this.mapRenderMode) {
+                case "political":
+                    actionEventBus.emitGenericEvent("set_map_mode_geography");
+                    break;
+                case "geography":
+                    actionEventBus.emitGenericEvent("set_map_mode_strategic");
+                    break;
+                case "strategic":
+                    actionEventBus.emitGenericEvent("set_map_mode_political");
+                    break;
+                default:
+                    throw new Error("unexpected mapRenderMode" + this.mapRenderMode);
+            }
+        });
+
+        actionEventBus.addGenericListener("set_map_mode_political", () => {
+            this.mapRenderMode = "political";
+        });
+
+        actionEventBus.addGenericListener("set_map_mode_geography", () => {
+            this.mapRenderMode = "geography";
+        });
+
+        actionEventBus.addGenericListener("set_map_mode_strategic", () => {
+            this.mapRenderMode = "strategic";
+        });
     }
 
     /// PLAN TILE RENDER UTILITIES ///
@@ -93,7 +124,11 @@ export class RenderPlanner {
         return targetDimensions;
     }
 
-    private getBaseRender(x: number, y: number, terrain: string): RenderOrder {
+    private getBaseRender(x: number, y: number, terrain: string): RenderOrder|undefined {
+        if (this.mapRenderMode === "political") {
+            return undefined;
+        }
+
         const terrainLabel: string = this.assetManager.getLabelFromName(terrain);
 
         const target: Rectangle = this.renderOnGrid("tile", terrainLabel, new Vector(x, y));
@@ -104,7 +139,7 @@ export class RenderPlanner {
     private getDetailRender(x: number, y: number, terrain: string): RenderOrder|undefined {
         const detailLabel = "tile_" + terrain + "_detail";
 
-        if (!this.assetManager.hasLabel(detailLabel)) {
+        if (this.mapRenderMode === "political" || !this.assetManager.hasLabel(detailLabel)) {
             return undefined;
         }
 
@@ -114,7 +149,7 @@ export class RenderPlanner {
     }
 
     private getOwnerRender(x: number, y: number, ownerTag: string|null): RenderOrder|undefined {
-        if (ownerTag === null || this.mapRenderMode === "terrain") {
+        if (ownerTag === null || this.mapRenderMode === "geography") {
             return undefined;
         }
 
@@ -309,13 +344,16 @@ export class RenderPlanner {
                 const tileData = gameState.tiles.getTile(tileX, tileY);
 
                 // ground
-                baseRenders.push(this.getBaseRender(x, y, tileData.terrain));
+                const baseRender: RenderOrder|undefined = this.getBaseRender(x, y, tileData.terrain);
+                if (baseRender) baseRenders.push(baseRender);
+
                 const detailRender: RenderOrder|undefined = this.getDetailRender(x, y, tileData.terrain)
                 if (detailRender) detailRenders.push(detailRender);
 
                 // political
                 const ownerRender: RenderOrder|undefined = this.getOwnerRender(x, y, tileData.owner);
                 if (ownerRender) ownerRenders.push(ownerRender);
+
                 const occcupantRender: RenderOrder|undefined = this.getOccupationRender(x, y, tileData.owner, tileData.controller);
                 if (occcupantRender) occupationRenders.push(occcupantRender);
 

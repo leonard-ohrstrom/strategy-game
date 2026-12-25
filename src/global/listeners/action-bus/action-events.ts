@@ -5,21 +5,25 @@ export type TimedAction =
     | "camera_move_right";
 
 export type GeometricAction =
-    "tile_hovered" // TODO: move to uiEventBus?
+    "tile_hovered" // TODO: move (to uiEventBus?)
     | "tile_selected";
 
 export type GenericAction =
-    "camera_zoom_in"
+    "cycle_map_mode"
+    | "set_map_mode_political"
+    | "set_map_mode_geography"
+    | "set_map_mode_strategic"
+
+    | "camera_zoom_in"
     | "camera_zoom_out"
 
-    | "map_select"
-    | "map_deselect"
+    | "select"
+    | "deselect"
 
     | "troop_movement_set"
     | "troop_movement_queue"
     | "troop_movement_stop"
 
-    // time
     | "pause_toggle"
     | "decrease_time_speed"
     | "increase_time_speed";

@@ -2,7 +2,7 @@ import type { Vector } from "@global/foundation/vector";
 import type { ActionEventBus } from "../action-bus/action-bus.entry";
 import type { GenericAction, TimedAction } from "../action-bus/action-events";
 import { HELD_BINDINGS, PRESSED_BINDINGS, type ActionBindings } from "./key-action-bindings";
-import { InputState } from "./hardware/input-state";
+import { InputState, type KeyState } from "./hardware/input-state";
 
 export class InputManager {
     private inputState: InputState;
@@ -20,39 +20,33 @@ export class InputManager {
         this.eventBus = eventBus;
     }
 
-    private bindingSatisfied<T extends string>(keyBindings: ActionBindings<T>, action: T, activeKeys: readonly string[]): boolean {
-        const bindingKeys: string[]|undefined = keyBindings[action];
-
-        if (!bindingKeys) {
-            return false
-        }
-
-        return bindingKeys.every(key => activeKeys.includes(key));
-    }
-
     public mousePos(): Vector {
         return this.inputState.mousePos();
     }
 
-    private bindingSatisfiedHeld(logicalAction: TimedAction, heldKeys: readonly string[]): boolean {
-        return this.bindingSatisfied(HELD_BINDINGS, logicalAction, heldKeys);
-    }
+    private bindingSatisfied<T extends string>(bindings: ActionBindings<T>, action: T, activeKeys: KeyState): boolean {
+        const keybinding: KeyState|undefined = bindings[action];
+        if (!keybinding) {
+            return false;
+        }
 
-    private bindingSatisfiedPressed(logicalAction: GenericAction, pressedKeys: readonly string[]): boolean {
-        return this.bindingSatisfied(PRESSED_BINDINGS, logicalAction, pressedKeys);
+        return keybinding.pressed.every(key => activeKeys.pressed.includes(key))
+               && keybinding.held.every(key => activeKeys.held.includes(key));
     }
 
     public update(deltaTime: number): void {
         const keys = this.inputState.getKeys();
 
         for (const logicalAction of Object.keys(HELD_BINDINGS) as TimedAction[]) {
-            if (this.bindingSatisfiedHeld(logicalAction, keys.held)) {
+            if (this.bindingSatisfied(HELD_BINDINGS, logicalAction, keys)) {
+                console.log(logicalAction);
                 this.eventBus.emitTimedEvent(logicalAction, deltaTime);
             }
         }
 
         for (const logicalAction of Object.keys(PRESSED_BINDINGS) as GenericAction[]) {
-            if (this.bindingSatisfiedPressed(logicalAction, keys.pressed)) {
+            if (this.bindingSatisfied(PRESSED_BINDINGS, logicalAction, keys)) {
+                console.log(logicalAction);
                 this.eventBus.emitGenericEvent(logicalAction);
             }
         }

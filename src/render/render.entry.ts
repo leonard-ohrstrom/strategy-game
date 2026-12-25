@@ -33,6 +33,8 @@ export class RenderManager {
 
     public setEventListeners(eventBus: ActionEventBus) {
         this.camera.setEventListeners(eventBus);
+
+        this.renderPlanner.initEventListeners();
     }
 
     public screenToTile(screenPixel: Vector, gameState: GameState) {
