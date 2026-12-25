@@ -68,7 +68,7 @@ actionEventBus.addGeometricListener("tile_selected", tile => {
     inputY.value = tile.y.toString();
 });
 
-actionEventBus.addGenericListener("map_deselect", () => {
+actionEventBus.addGenericListener("deselect", () => {
     inputX.value = "";
     inputY.value = "";
 });
