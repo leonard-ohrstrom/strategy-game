@@ -39,14 +39,12 @@ export class InputManager {
 
         for (const logicalAction of Object.keys(HELD_BINDINGS) as TimedAction[]) {
             if (this.bindingSatisfied(HELD_BINDINGS, logicalAction, keys)) {
-                console.log(logicalAction);
                 this.eventBus.emitTimedEvent(logicalAction, deltaTime);
             }
         }
 
         for (const logicalAction of Object.keys(PRESSED_BINDINGS) as GenericAction[]) {
             if (this.bindingSatisfied(PRESSED_BINDINGS, logicalAction, keys)) {
-                console.log(logicalAction);
                 this.eventBus.emitGenericEvent(logicalAction);
             }
         }

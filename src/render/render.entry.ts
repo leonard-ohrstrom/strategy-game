@@ -31,8 +31,8 @@ export class RenderManager {
         return new RenderManager(renderer, renderPlanner, camera);
     }
 
-    public setEventListeners(eventBus: ActionEventBus) {
-        this.camera.setEventListeners(eventBus);
+    public initListeners() {
+        this.camera.initListeners();
 
         this.renderPlanner.initEventListeners();
     }

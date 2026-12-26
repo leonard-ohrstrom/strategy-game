@@ -2,6 +2,7 @@ import type { Vector } from "@global/foundation/vector";
 import { IDManager } from "./tag";
 import { Troop } from "./troop";
 import { uiEventBus } from "@global/listeners/ui-bus/ui-bus.entry";
+import { actionEventBus } from "@global/listeners/action-bus/action-bus.entry";
 
 type TroopRecord = {
     id: number,
@@ -17,7 +18,16 @@ export class TroopManager {
     // position -> troops
     private readonly troopsPos: Map<string, Set<Troop>>;
     
-    private initiateGodListeners(): void {
+    private initListeners(): void {
+        // actionEventBus
+        actionEventBus.addGeometricListener("select_troops_on_tile", (tile) => {
+            const ids = this.getIDsByTile(tile);
+            ids.forEach(id => {
+                actionEventBus.emitGenericEvent("troop_selected", id);
+            });
+        });
+
+        // (HTML UI) God Menu
         uiEventBus.addGodHandler("troop_add", (input) => {
             const point = input[0];
             const owner = input[1];
@@ -50,7 +60,7 @@ export class TroopManager {
         this.troopsID = new Map();
         this.troopsPos = new Map();
 
-        this.initiateGodListeners();
+        this.initListeners();
     }
 
     public getTroop(id: number): TroopRecord|undefined {

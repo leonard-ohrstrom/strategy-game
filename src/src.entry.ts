@@ -10,8 +10,10 @@ async function boot(): Promise<void> {
     gameInstance.setRenderer(renderManager);
 
     const inputManager = new InputManager(actionEventBus);
-    gameInstance.setInput(actionEventBus, inputManager);
-    renderManager.setEventListeners(actionEventBus);
+    gameInstance.setInput(inputManager);
+
+    gameInstance.initListeners();
+    renderManager.initListeners();
 
     gameInstance.run();
 
@@ -27,6 +29,11 @@ async function boot(): Promise<void> {
     // focus canvas
     canvas.tabIndex = 0;
     canvas.focus();
+
+    // disable context menu
+    canvas.addEventListener("contextmenu", (event) => {
+        event.preventDefault();
+    })
 }
 
 boot();

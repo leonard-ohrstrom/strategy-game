@@ -7,7 +7,7 @@ type Unsubscribe = () => void;
 class ActionEventBus extends EventBus {
     private timedHandlers: Map<TimedAction, Set<EventHandler<number>>>;
     private geometricHandlers: Map<GeometricAction, Set<EventHandler<Vector>>>;
-    private genericHandlers: Map<GenericAction, Set<EventHandler<undefined>>>;
+    private genericHandlers: Map<GenericAction, Set<EventHandler<unknown>>>;
 
     public constructor() {
         super();
@@ -25,7 +25,7 @@ class ActionEventBus extends EventBus {
         return this.addHandler(this.geometricHandlers, logicalAction, handler);
     }
 
-    public addGenericListener(logicalAction: GenericAction, handler: EventHandler<undefined>): Unsubscribe {
+    public addGenericListener(logicalAction: GenericAction, handler: EventHandler<unknown>): Unsubscribe {
         return this.addHandler(this.genericHandlers, logicalAction, handler);
     }
 
@@ -37,8 +37,8 @@ class ActionEventBus extends EventBus {
         this.emitEvent(this.geometricHandlers, logicalAction, vector);
     }
 
-    public emitGenericEvent(logicalAction: GenericAction): void {
-        this.emitEvent(this.genericHandlers, logicalAction, undefined);
+    public emitGenericEvent(logicalAction: GenericAction, arg?: unknown): void {
+        this.emitEvent(this.genericHandlers, logicalAction, arg);
     }
 }
 
